@@ -71,7 +71,7 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
   (se comprueba con un SELECT antes de insertar). Se importan también sus citas, y todo va en
   una transacción. La segunda importación inserta 0.
 - **H4 registrarCita**: el `UPDATE` de `ultima_cita` y el `INSERT` de la cita comparten conexión
-  con `setAutoCommit(false)`, y se hace `commit` o `rollback`. `ultima_cita` nunca retrocede (`GREATEST`).
+  con `setAutoCommit(false)`, y se hace `commit` o `rollback`.
 - **H5**: `LEFT JOIN` + `SUM` + `GROUP BY`, así los clientes sin citas aparecen con 0.
 - **H6**: `persist` en cascada (`CascadeType.ALL`) del cliente y sus citas en una transacción.
 - **H7**: las citas del cliente son `FetchType.EAGER`, así la ficha sale con todas sus citas sin

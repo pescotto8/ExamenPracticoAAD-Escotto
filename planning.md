@@ -131,6 +131,5 @@ Cambios respecto al plan inicial:
 - `clientes.json` trae además `tipo`, `fechaAlta` y `telefonoContacto`: se añadieron al modelo y a la tabla.
 - Credenciales por variables de entorno (`DB_URL`, `DB_USER`, `DB_PASSWORD`), como en las plantillas de clase.
 - Tablas en singular (`cliente`, `cita`) en la BD `taller_clientes`, según el script SQL del alumno.
-- H4: `ultima_cita` toma la fecha más reciente (`GREATEST`), para no retroceder si se registra una cita antigua.
 - H6: `ultima_cita` del cliente nuevo se calcula a partir de su cita más reciente.
 - Anexo C no disponible: formato de agenda propio (cabecera con la fecha + `cliente - motivo` por línea).

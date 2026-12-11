@@ -145,15 +145,6 @@ class JdbcServiceTest {
     }
 
     @Test
-    void registrarCita_citaAnteriorALaUltima_noRetrocedeUltimaCita() throws SQLException {
-        service.importarClientes(clientesJson()); // Medina (id 2) tiene ultima_cita 2026-02-18
-
-        service.registrarCita(2, cita(LocalDate.of(2024, 1, 1), "50.00"));
-
-        assertEquals(LocalDate.of(2026, 2, 18), ultimaCitaDe("Construcciones Medina"));
-    }
-
-    @Test
     void registrarCita_clienteInexistente_lanzaNotFoundYNoInsertaNada() throws SQLException {
         service.importarClientes(clientesJson());
 
