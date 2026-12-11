@@ -107,7 +107,7 @@ Decisiones:
 | Fase | Tareas | Commit |
 |---|---|---|
 | 0 | pom.xml, .gitignore, estructura de paquetes | `Estructura inicial del proyecto Maven y .gitignore` |
-| 0 | planning.md, entities.md, CLAUDE.md | `Plan de diseño inicial` |
+| 0 | planning.md, entities.md, AGENTS.md | `Plan de diseño inicial` |
 | 1 | Modelo `Cliente`/`Cita`, `clientes.json` | `Modelo Cliente y Cita` |
 | 1 | H1 + test | `H1 leerClientes` |
 | 1 | H2 + test | `H2 generarAgenda` |

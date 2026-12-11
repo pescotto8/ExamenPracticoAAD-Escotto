@@ -84,7 +84,19 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
   Logging con `java.util.logging`.
 
 ## Uso de IA
-Desarrollado con asistencia de Claude Code siguiendo el flujo Plan → Build. Los artefactos
-están versionados en la raíz: `CLAUDE.md` (instrucciones del agente), `planning.md` (plan,
-requisitos y estado) y `entities.md` (modelo de datos y SQL). El historial de commits sigue
-el formato del enunciado: un commit por historia (`H<n> <nombre>`) con su prueba.
+He usado Claude Code como asistente, con las reglas de `AGENTS.md`. La IA redactó el plan inicial
+(`planning.md`, `entities.md`) y escribió la mayor parte del código y de los tests, historia a historia.
+
+Mi parte:
+- Escribí el enunciado en el proyecto y aporté `clientes.json`.
+- Diseñé el esquema de la base de datos (`sql/taller_clientes.sql`): tablas `cliente` y `cita`,
+  tipos y tamaños de columna. Monté MySQL en Docker.
+- Revisé el código y pedí cambiar lo que no habíamos visto en clase por lo de los apuntes:
+  `createQuery` en vez de `createSelectionQuery`, `FetchType.EAGER` en vez de `join fetch`, sin
+  `select new` en HQL, `System.getenv` en un bloque `static`, `UPDATE` simple en H4, sin `@TempDir`
+  ni dependencias extra.
+- Decidí los nombres de las tablas, quitar comentarios y Javadoc y el formato de los commits.
+- Configuré la ejecución en IntelliJ y comprobé que `Main` funciona contra MySQL.
+
+El historial de commits sigue el formato del enunciado: un commit por historia (`H<n> <nombre>`)
+con su prueba.
