@@ -19,16 +19,17 @@ y una `SessionFactory`, que se inyectan por constructor.
 - MySQL 8. Por defecto `localhost:3308`; la base de datos `taller_clientes` se crea sola con `createDatabaseIfNotExist`, o a mano con `sql/taller_clientes.sql`.
 
 ## Configuración
-Las credenciales **no están en el repositorio**. Hay dos opciones:
+Las credenciales **no están en el repositorio**: se leen de variables de entorno.
 
-1. Variables de entorno `DB_URL`, `DB_USER` y `DB_PASSWORD`, o
-2. copiar `application.properties.example` como `application.properties` en la raíz del
-   proyecto (está en `.gitignore`) y rellenarlo:
-   ```properties
-   DB_URL=jdbc:mysql://localhost:3308/taller_clientes?createDatabaseIfNotExist=true
-   DB_USER=root
-   DB_PASSWORD=...
-   ```
+| Variable | Ejemplo |
+|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3308/taller_clientes?createDatabaseIfNotExist=true` |
+| `DB_USER` | `root` |
+| `DB_PASSWORD` | la tuya |
+
+En IntelliJ se ponen en *Run → Edit Configurations → Environment variables*. JDBC usa las
+tres; Hibernate toma la URL de `hibernate.cfg.xml` y el usuario y la contraseña de `DB_USER`
+y `DB_PASSWORD`.
 
 El esquema (`src/main/resources/schema.sql`) lo ejecuta `Main` al arrancar: borra y crea
 las tablas `cliente` y `cita`, para que la prueba parta de la base de datos vacía.
@@ -53,7 +54,7 @@ src/main/java/com/escotto/taller/
 │   └── dto/                   FacturacionCliente, CitaCaraDTO (records)
 ├── repository/                ClienteRepo, CitaRepo (interfaces) + *Impl (Hibernate)
 ├── service/                   FicherosService, JdbcService, HibernateService
-├── config/                    AppProperties, DatabaseConfig (HikariCP), HibernateUtil
+├── config/                    DatabaseConfig (HikariCP), HibernateUtil
 └── exception/                 DataAccessException, FicheroException, NotFoundException
 src/main/resources/            schema.sql, hibernate.cfg.xml
 src/test/java/...              FicherosServiceTest, JdbcServiceTest, HibernateServiceTest

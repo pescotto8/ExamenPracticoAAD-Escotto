@@ -7,33 +7,30 @@ import javax.sql.DataSource;
 
 /**
  * Singleton con el pool de conexiones HikariCP que usa {@code JdbcService}.
+ * Las credenciales se leen de las variables de entorno DB_URL, DB_USER y DB_PASSWORD.
  */
-public final class DatabaseConfig {
+public class DatabaseConfig {
 
     private static HikariDataSource dataSource;
 
-    private DatabaseConfig() {
+    static {
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(System.getenv("DB_URL"));
+        config.setUsername(System.getenv("DB_USER"));
+        config.setPassword(System.getenv("DB_PASSWORD"));
+        config.setMaximumPoolSize(10);
+        dataSource = new HikariDataSource(config);
     }
 
     /**
-     * Crea el pool la primera vez que se pide (inicialización perezosa).
-     *
      * @return el {@link DataSource} compartido
      */
-    public static synchronized DataSource getDataSource() {
-        if (dataSource == null) {
-            HikariConfig config = new HikariConfig();
-            config.setJdbcUrl(AppProperties.get("DB_URL"));
-            config.setUsername(AppProperties.get("DB_USER"));
-            config.setPassword(AppProperties.get("DB_PASSWORD"));
-            config.setMaximumPoolSize(10);
-            dataSource = new HikariDataSource(config);
-        }
+    public static DataSource getDataSource() {
         return dataSource;
     }
 
     /** Cierra el pool al terminar la aplicación. */
-    public static synchronized void close() {
+    public static void close() {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
         }
