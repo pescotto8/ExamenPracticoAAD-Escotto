@@ -4,6 +4,7 @@ import com.escotto.taller.model.Cliente;
 import com.escotto.taller.service.FicherosService;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -18,6 +19,7 @@ public class Main {
 
         // ---------- Servicio de ficheros ----------
         List<Cliente> clientes = probarH1(ficherosService);
+        probarH2(ficherosService, clientes);
     }
 
     private static void titulo(String texto) {
@@ -31,5 +33,13 @@ public class Main {
         clientes.forEach(c -> System.out.printf("  %-25s contacto: %-16s citas: %d%n",
                 c.getNombre(), c.getPersonaContacto(), c.getCitas().size()));
         return clientes;
+    }
+
+    private static void probarH2(FicherosService ficherosService, List<Cliente> clientes) {
+        titulo("H2 generarAgenda");
+        Path conCitas = ficherosService.generarAgenda(clientes, LocalDate.of(2026, 2, 18));
+        Path sinCitas = ficherosService.generarAgenda(clientes, LocalDate.of(2026, 12, 25));
+        System.out.println("  Agenda con citas generada en: " + conCitas);
+        System.out.println("  Agenda sin citas generada en: " + sinCitas);
     }
 }

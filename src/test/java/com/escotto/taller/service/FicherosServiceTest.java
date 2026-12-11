@@ -1,6 +1,7 @@
 package com.escotto.taller.service;
 
 import com.escotto.taller.exception.FicheroException;
+import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,5 +83,43 @@ class FicherosServiceTest {
     @Test
     void leerClientes_ficheroInexistente_lanzaFicheroException() {
         assertThrows(FicheroException.class, () -> service.leerClientes());
+    }
+
+    // ---------- H2 generarAgenda ----------
+
+    private Cliente clienteConCita(String nombre, LocalDate fecha, String motivo) {
+        Cliente cliente = Cliente.builder().nombre(nombre).personaContacto(nombre).build();
+        cliente.addCita(Cita.builder().fecha(fecha).motivo(motivo).importe(BigDecimal.TEN).build());
+        return cliente;
+    }
+
+    @Test
+    void generarAgenda_conCitas_soloIncluyeLasDelDiaOrdenadasPorCliente() throws IOException {
+        LocalDate dia = LocalDate.of(2026, 3, 1);
+        List<Cliente> clientes = List.of(
+                clienteConCita("Zapata", dia, "Cambio de aceite"),
+                clienteConCita("Álvarez", dia.plusDays(1), "Otra fecha"),
+                clienteConCita("Benítez", dia, "Revisión ITV"));
+
+        Path fichero = service.generarAgenda(clientes, dia);
+
+        List<String> lineas = Files.readAllLines(fichero);
+        assertEquals(List.of(
+                "AGENDA DEL DÍA 2026-03-01",
+                "==========================",
+                "Benítez - Revisión ITV",
+                "Zapata - Cambio de aceite"), lineas);
+    }
+
+    @Test
+    void generarAgenda_sinCitas_generaFicheroIndicandolo() throws IOException {
+        LocalDate dia = LocalDate.of(2026, 3, 1);
+        List<Cliente> clientes = List.of(clienteConCita("Zapata", dia.minusDays(5), "Pasada"));
+
+        Path fichero = service.generarAgenda(clientes, dia);
+
+        assertTrue(Files.exists(fichero));
+        assertEquals("agenda_2026-03-01.txt", fichero.getFileName().toString());
+        assertTrue(Files.readString(fichero).contains("No hay citas para este día."));
     }
 }
