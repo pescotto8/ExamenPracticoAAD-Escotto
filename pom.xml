@@ -45,6 +45,12 @@
             <artifactId>HikariCP</artifactId>
             <version>6.2.1</version>
         </dependency>
+        <!-- HikariCP registra con SLF4J: se redirige a java.util.logging (el logging usado en el proyecto) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-jdk14</artifactId>
+            <version>1.7.36</version>
+        </dependency>
 
         <!-- ORM: Hibernate + JPA Jakarta (T5) -->
         <dependency>
