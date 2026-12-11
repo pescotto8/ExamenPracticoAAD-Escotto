@@ -1,10 +1,14 @@
 package com.escotto.taller;
 
 import com.escotto.taller.config.DatabaseConfig;
+import com.escotto.taller.config.HibernateUtil;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.ClienteRepoImpl;
 import com.escotto.taller.service.FicherosService;
+import com.escotto.taller.service.HibernateService;
 import com.escotto.taller.service.JdbcService;
+import org.hibernate.SessionFactory;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -35,6 +39,15 @@ public class Main {
             probarH5(jdbcService);
         } finally {
             DatabaseConfig.close();
+        }
+
+        // ---------- Servicio Hibernate ----------
+        try {
+            SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
+            HibernateService hibernateService = new HibernateService(new ClienteRepoImpl(sessionFactory));
+            probarH6(hibernateService);
+        } finally {
+            HibernateUtil.close();
         }
     }
 
@@ -80,5 +93,24 @@ public class Main {
         titulo("H5 facturacionPorCliente");
         jdbcService.facturacionPorCliente().forEach(f ->
                 System.out.printf("  Cliente %d -> %s EUR%n", f.clienteId(), f.total()));
+    }
+
+    private static Cliente probarH6(HibernateService hibernateService) {
+        titulo("H6 guardarClienteConCitas");
+        Cliente cliente = Cliente.builder()
+                .nombre("Autoescuela Vía Rápida")
+                .tipo("Empresa")
+                .fechaAlta(LocalDate.of(2026, 12, 11))
+                .personaContacto("Laura Sanz")
+                .telefonoContacto("611222333")
+                .build();
+        cliente.addCita(Cita.builder().fecha(LocalDate.of(2026, 12, 12))
+                .motivo("Revisión pre-ITV").importe(new BigDecimal("95.00")).build());
+        cliente.addCita(Cita.builder().fecha(LocalDate.of(2026, 12, 19))
+                .motivo("Cambio de correa de distribución").importe(new BigDecimal("620.00")).build());
+        Cliente guardado = hibernateService.guardarClienteConCitas(cliente);
+        System.out.println("  Guardado cliente " + guardado.getId() + " (" + guardado.getNombre()
+                + ") con " + guardado.getCitas().size() + " citas");
+        return guardado;
     }
 }

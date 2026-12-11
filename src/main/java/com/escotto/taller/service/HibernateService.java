@@ -1,0 +1,64 @@
+package com.escotto.taller.service;
+
+import com.escotto.taller.model.Cita;
+import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.ClienteRepo;
+
+import java.util.Comparator;
+import java.util.logging.Logger;
+
+/**
+ * Servicio Hibernate (H6–H9). Contiene las reglas de negocio y delega el acceso a datos
+ * en los repositorios, que comparten la SessionFactory que gestiona este servicio.
+ */
+public class HibernateService {
+
+    private static final Logger LOGGER = Logger.getLogger(HibernateService.class.getName());
+
+    private final ClienteRepo clienteRepo;
+
+    /**
+     * @param clienteRepo repositorio de clientes
+     */
+    public HibernateService(ClienteRepo clienteRepo) {
+        this.clienteRepo = clienteRepo;
+    }
+
+    /**
+     * H6 guardarClienteConCitas: guarda un cliente nuevo junto con sus citas en una sola operación
+     * (persist en cascada dentro de una transacción). Su ultima_cita se toma de la cita más reciente.
+     *
+     * @param cliente cliente nuevo con sus citas
+     * @return el cliente guardado, con los ids generados
+     * @throws IllegalArgumentException si faltan datos, ya tiene id o ya existe un cliente
+     *                                  con el mismo nombre y persona de contacto
+     */
+    public Cliente guardarClienteConCitas(Cliente cliente) {
+        validarClienteNuevo(cliente);
+        cliente.getCitas().forEach(cita -> cita.setCliente(cliente));
+        cliente.getCitas().stream()
+                .map(Cita::getFecha)
+                .max(Comparator.naturalOrder())
+                .ifPresent(cliente::setUltimaCita);
+        Cliente guardado = clienteRepo.save(cliente);
+        LOGGER.info(() -> "Cliente " + guardado.getId() + " guardado con " + guardado.getCitas().size() + " citas");
+        return guardado;
+    }
+
+    private void validarClienteNuevo(Cliente cliente) {
+        if (cliente.getId() != null) {
+            throw new IllegalArgumentException("Un cliente nuevo no puede traer id");
+        }
+        if (esVacio(cliente.getNombre()) || esVacio(cliente.getPersonaContacto())) {
+            throw new IllegalArgumentException("El nombre y la persona de contacto son obligatorios");
+        }
+        if (clienteRepo.findByNombreAndPersonaContacto(cliente.getNombre(), cliente.getPersonaContacto()).isPresent()) {
+            throw new IllegalArgumentException("Ya existe el cliente " + cliente.getNombre()
+                    + " con contacto " + cliente.getPersonaContacto());
+        }
+    }
+
+    private static boolean esVacio(String texto) {
+        return texto == null || texto.isBlank();
+    }
+}

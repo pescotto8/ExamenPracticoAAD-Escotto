@@ -1,0 +1,86 @@
+package com.escotto.taller.service;
+
+import com.escotto.taller.model.Cita;
+import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.ClienteRepoImpl;
+import com.escotto.taller.repository.HibernateTestUtil;
+import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests de HibernateService con los repositorios reales sobre H2 en memoria.
+ */
+class HibernateServiceTest {
+
+    private SessionFactory sessionFactory;
+    private HibernateService service;
+
+    @BeforeEach
+    void setUp() {
+        sessionFactory = HibernateTestUtil.crearSessionFactory();
+        service = new HibernateService(new ClienteRepoImpl(sessionFactory));
+    }
+
+    @AfterEach
+    void tearDown() {
+        sessionFactory.close(); // create-drop: borra el esquema
+    }
+
+    private Cliente clienteNuevo(String nombre, String contacto) {
+        return Cliente.builder().nombre(nombre).personaContacto(contacto).tipo("Particular").build();
+    }
+
+    private Cita cita(LocalDate fecha, String motivo, String importe) {
+        return Cita.builder().fecha(fecha).motivo(motivo).importe(new BigDecimal(importe)).build();
+    }
+
+    private long contarCitas() {
+        return sessionFactory.fromSession(s ->
+                s.createSelectionQuery("select count(c) from Cita c", Long.class).getSingleResult());
+    }
+
+    // ---------- H6 guardarClienteConCitas ----------
+
+    @Test
+    void guardarClienteConCitas_clienteValido_guardaClienteYCitasConIds() {
+        Cliente cliente = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        cliente.addCita(cita(LocalDate.of(2026, 1, 10), "Cambio de aceite", "90.00"));
+        cliente.addCita(cita(LocalDate.of(2026, 5, 3), "Frenos", "200.00"));
+
+        Cliente guardado = service.guardarClienteConCitas(cliente);
+
+        assertNotNull(guardado.getId());
+        guardado.getCitas().forEach(c -> assertNotNull(c.getId()));
+        assertEquals(2, contarCitas());
+        assertEquals(LocalDate.of(2026, 5, 3), guardado.getUltimaCita());
+    }
+
+    @Test
+    void guardarClienteConCitas_sinCitas_guardaSoloElCliente() {
+        Cliente guardado = service.guardarClienteConCitas(clienteNuevo("Taxis Ruiz", "Luis Ruiz"));
+
+        assertNotNull(guardado.getId());
+        assertEquals(0, contarCitas());
+    }
+
+    @Test
+    void guardarClienteConCitas_clienteRepetido_lanzaIllegalArgument() {
+        service.guardarClienteConCitas(clienteNuevo("Taxis Ruiz", "Luis Ruiz"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.guardarClienteConCitas(clienteNuevo("Taxis Ruiz", "Luis Ruiz")));
+    }
+
+    @Test
+    void guardarClienteConCitas_sinNombre_lanzaIllegalArgument() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.guardarClienteConCitas(clienteNuevo(" ", "Luis Ruiz")));
+    }
+}
