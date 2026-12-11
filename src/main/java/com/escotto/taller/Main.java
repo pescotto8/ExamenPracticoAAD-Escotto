@@ -1,7 +1,9 @@
 package com.escotto.taller;
 
+import com.escotto.taller.config.DatabaseConfig;
 import com.escotto.taller.model.Cliente;
 import com.escotto.taller.service.FicherosService;
+import com.escotto.taller.service.JdbcService;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -20,6 +22,15 @@ public class Main {
         // ---------- Servicio de ficheros ----------
         List<Cliente> clientes = probarH1(ficherosService);
         probarH2(ficherosService, clientes);
+
+        // ---------- Servicio JDBC ----------
+        try {
+            JdbcService jdbcService = new JdbcService(DatabaseConfig.getDataSource());
+            titulo("Preparando la base de datos vacía");
+            jdbcService.crearEsquema();
+        } finally {
+            DatabaseConfig.close();
+        }
     }
 
     private static void titulo(String texto) {
