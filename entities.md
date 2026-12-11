@@ -6,7 +6,10 @@
 |---|---|---|---|
 | id | `Integer` | `id` | PK, AUTO_INCREMENT |
 | nombre | `String` | `nombre` | NOT NULL, VARCHAR(100) |
+| tipo | `String` | `tipo` | VARCHAR(20) ("Empresa" / "Particular") |
+| fechaAlta | `LocalDate` | `fecha_alta` | DATE |
 | personaContacto | `String` | `persona_contacto` | NOT NULL, VARCHAR(100) |
+| telefonoContacto | `String` | `telefono_contacto` | VARCHAR(20) |
 | ultimaCita | `LocalDate` | `ultima_cita` | NULL |
 | citas | `List<Cita>` | — | `@OneToMany(mappedBy = "cliente", cascade = ALL)` |
 
@@ -33,7 +36,7 @@ campo `cliente` se ignora (`@JsonIgnore`).
 
 ## Diagrama E-R
 ```
-CLIENTES (id PK, nombre, persona_contacto, ultima_cita)   UNIQUE(nombre, persona_contacto)
+CLIENTES (id PK, nombre, tipo, fecha_alta, persona_contacto, telefono_contacto, ultima_cita)   UNIQUE(nombre, persona_contacto)
     1
     │
     N
@@ -47,9 +50,12 @@ DROP TABLE IF EXISTS clientes;
 
 CREATE TABLE clientes (
     id               INT AUTO_INCREMENT PRIMARY KEY,
-    nombre           VARCHAR(100) NOT NULL,
-    persona_contacto VARCHAR(100) NOT NULL,
-    ultima_cita      DATE NULL,
+    nombre            VARCHAR(100) NOT NULL,
+    tipo              VARCHAR(20),
+    fecha_alta        DATE,
+    persona_contacto  VARCHAR(100) NOT NULL,
+    telefono_contacto VARCHAR(20),
+    ultima_cita       DATE NULL,
     CONSTRAINT uq_cliente UNIQUE (nombre, persona_contacto)
 );
 
@@ -62,3 +68,6 @@ CREATE TABLE citas (
     CONSTRAINT fk_cita_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id)
 );
 ```
+
+Nota: los `id` que trae `clientes.json` no se reutilizan al importar; la BD genera los suyos
+(AUTO_INCREMENT). Por eso H3 identifica a un cliente por nombre + persona de contacto.

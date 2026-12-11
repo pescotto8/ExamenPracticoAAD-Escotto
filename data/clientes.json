@@ -1,0 +1,105 @@
+[
+  {
+    "id": 1,
+    "nombre": "Transportes Lara",
+    "tipo": "Empresa",
+    "fechaAlta": "2020-09-01",
+    "personaContacto": "Elena Lara",
+    "telefonoContacto": "600777888",
+    "ultimaCita": null,
+    "citas": []
+  },
+  {
+    "id": 2,
+    "nombre": "Construcciones Medina",
+    "tipo": "Empresa",
+    "fechaAlta": "2019-04-15",
+    "personaContacto": "Antonio Medina",
+    "telefonoContacto": "622334455",
+    "ultimaCita": "2026-02-18",
+    "citas": [
+      {
+        "id": 1,
+        "fecha": "2025-06-12",
+        "motivo": "Cambio de neumáticos",
+        "importe": 480.00
+      },
+      {
+        "id": 2,
+        "fecha": "2026-02-18",
+        "motivo": "Revisión general",
+        "importe": 150.00
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "nombre": "María González",
+    "tipo": "Particular",
+    "fechaAlta": "2021-07-20",
+    "personaContacto": "María González",
+    "telefonoContacto": "655778899",
+    "ultimaCita": "2026-08-22",
+    "citas": [
+      {
+        "id": 3,
+        "fecha": "2024-11-10",
+        "motivo": "Cambio de batería",
+        "importe": 95.00
+      },
+      {
+        "id": 4,
+        "fecha": "2025-05-07",
+        "motivo": "Revisión ITV",
+        "importe": 80.00
+      },
+      {
+        "id": 5,
+        "fecha": "2026-01-15",
+        "motivo": "Sustitución de pastillas de freno",
+        "importe": 140.00
+      },
+      {
+        "id": 6,
+        "fecha": "2026-08-22",
+        "motivo": "Cambio de aceite y filtros",
+        "importe": 110.00
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "nombre": "Logística del Sur S.L.",
+    "tipo": "Empresa",
+    "fechaAlta": "2018-03-05",
+    "personaContacto": "José Herrera",
+    "telefonoContacto": "699113355",
+    "ultimaCita": "2026-11-12",
+    "citas": [
+      {
+        "id": 7,
+        "fecha": "2025-01-20",
+        "motivo": "Revisión de frenos",
+        "importe": 120.00
+      },
+      {
+        "id": 8,
+        "fecha": "2025-09-18",
+        "motivo": "Cambio de embrague",
+        "importe": 750.00
+      },
+      {
+        "id": 9,
+        "fecha": "2026-04-06",
+        "motivo": "Mantenimiento preventivo",
+        "importe": 220.00
+      },
+      {
+        "id": 10,
+        "fecha": "2026-11-12",
+        "motivo": "Sustitución de amortiguadores",
+        "importe": 430.00
+      }
+    ]
+  }
+]
