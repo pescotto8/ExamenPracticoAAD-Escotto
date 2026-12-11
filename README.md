@@ -74,10 +74,12 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
   con `setAutoCommit(false)`, y se hace `commit` o `rollback`. `ultima_cita` nunca retrocede (`GREATEST`).
 - **H5**: `LEFT JOIN` + `SUM` + `GROUP BY`, así los clientes sin citas aparecen con 0.
 - **H6**: `persist` en cascada (`CascadeType.ALL`) del cliente y sus citas en una transacción.
-- **H7**: `left join fetch` para devolver la ficha con las citas cargadas (sin `LazyInitializationException`).
+- **H7**: las citas del cliente son `FetchType.EAGER`, así la ficha sale con todas sus citas sin
+  `LazyInitializationException`; el servicio las ordena por fecha.
 - **H8**: se busca la cita y el cliente destino, se cambia la relación y se hace `merge`.
   Fecha, motivo e importe no se tocan.
-- **H9**: HQL con `select new CitaCaraDTO(...)`, `where importe > :minimo order by importe desc`.
+- **H9**: HQL `from Cita where importe > :minimo order by importe desc`; el servicio convierte cada
+  cita en un record `CitaCaraDTO` con un stream.
 - Excepciones propias unchecked que envuelven `SQLException`, `HibernateException` e `IOException`.
   Logging con `java.util.logging`.
 

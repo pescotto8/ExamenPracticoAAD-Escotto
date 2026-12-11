@@ -49,20 +49,22 @@ public class HibernateService {
                 .max(Comparator.naturalOrder())
                 .ifPresent(cliente::setUltimaCita);
         Cliente guardado = clienteRepo.save(cliente);
-        LOGGER.info(() -> "Cliente " + guardado.getId() + " guardado con " + guardado.getCitas().size() + " citas");
+        LOGGER.info("Cliente " + guardado.getId() + " guardado con " + guardado.getCitas().size() + " citas");
         return guardado;
     }
 
     /**
-     * H7 buscarFichaCompleta: ficha de un cliente con todas sus citas (ordenadas por fecha).
+     * H7 buscarFichaCompleta: ficha de un cliente con todas sus citas (EAGER), ordenadas por fecha.
      *
      * @param idCliente id del cliente
      * @return el cliente con sus citas cargadas
      * @throws NotFoundException si no existe el cliente
      */
     public Cliente buscarFichaCompleta(int idCliente) {
-        return clienteRepo.findByIdConCitas(idCliente)
+        Cliente cliente = clienteRepo.findById(idCliente)
                 .orElseThrow(() -> new NotFoundException("No existe el cliente con id " + idCliente));
+        cliente.getCitas().sort(Comparator.comparing(Cita::getFecha));
+        return cliente;
     }
 
     /**
@@ -85,9 +87,9 @@ public class HibernateService {
             throw new IllegalArgumentException("La cita " + idCita + " ya pertenece al cliente " + idClienteDestino);
         }
         cita.setCliente(destino);
-        Cita movida = citaRepo.update(cita);
-        LOGGER.info(() -> "Cita " + idCita + " movida del cliente " + idOrigen + " al " + idClienteDestino);
-        return movida;
+        citaRepo.update(cita);
+        LOGGER.info("Cita " + idCita + " movida del cliente " + idOrigen + " al " + idClienteDestino);
+        return cita;
     }
 
     /**
@@ -102,7 +104,10 @@ public class HibernateService {
         if (importeMinimo == null || importeMinimo.signum() < 0) {
             throw new IllegalArgumentException("El importe mínimo debe ser un número positivo");
         }
-        return citaRepo.findImporteMayorQue(importeMinimo);
+        return citaRepo.findByImporteMayorQue(importeMinimo).stream()
+                .map(cita -> new CitaCaraDTO(cita.getFecha(), cita.getMotivo(), cita.getImporte(),
+                        cita.getCliente().getNombre(), cita.getCliente().getPersonaContacto()))
+                .toList();
     }
 
     private void validarClienteNuevo(Cliente cliente) {

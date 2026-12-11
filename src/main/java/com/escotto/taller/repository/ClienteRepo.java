@@ -27,16 +27,7 @@ public interface ClienteRepo {
     Optional<Cliente> findByNombreAndPersonaContacto(String nombre, String personaContacto);
 
     /**
-     * Busca un cliente por id cargando también todas sus citas (join fetch),
-     * para poder usarlas fuera de la sesión sin LazyInitializationException.
-     *
-     * @param id id del cliente
-     * @return el cliente con sus citas, si existe
-     */
-    Optional<Cliente> findByIdConCitas(Integer id);
-
-    /**
-     * Busca un cliente por id (sin cargar sus citas).
+     * Busca un cliente por id. Sus citas se cargan con él (FetchType.EAGER).
      *
      * @param id id del cliente
      * @return el cliente si existe
