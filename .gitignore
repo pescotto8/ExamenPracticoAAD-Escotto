@@ -44,3 +44,4 @@ application.properties
 
 ### Ficheros generados por la aplicacion ###
 data/agenda_*.txt
+.idea/runConfigurations/
