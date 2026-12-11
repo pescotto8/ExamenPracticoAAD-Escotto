@@ -7,8 +7,6 @@ apuntes del módulo (T1–T5). Nada de Spring Boot, Gradle ni otras tecnologías
 1. Leer el enunciado y numerar las historias de usuario (H1…H9).
 2. Planificar antes de programar: el plan de diseño se entrega en papel y el modelo de datos
    va en `entities.md` (tablas y relaciones).
-3. Implementar historia a historia, con su test y un commit cada una.
-4. Verificar que compila, que pasan los tests y que `Main` funciona contra MySQL.
 
 ## Stack
 - Java 27 + Maven. Lombok (`@Data`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor`).

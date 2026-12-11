@@ -83,21 +83,3 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
 - Excepciones propias unchecked que envuelven `SQLException`, `HibernateException` e `IOException`.
   Logging con `java.util.logging`.
 
-## Uso de IA
-He usado Claude Code como asistente, con las reglas de `AGENTS.md`. El plan de diseño se entrega
-en papel; la IA redactó un borrador inicial (`planning.md`, ya retirado del repositorio) y
-`entities.md`, y escribió la mayor parte del código y de los tests, historia a historia.
-
-Mi parte:
-- Escribí el enunciado en el proyecto y aporté `clientes.json`.
-- Diseñé el esquema de la base de datos (`sql/taller_clientes.sql`): tablas `cliente` y `cita`,
-  tipos y tamaños de columna. Monté MySQL en Docker.
-- Revisé el código y pedí cambiar lo que no habíamos visto en clase por lo de los apuntes:
-  `createQuery` en vez de `createSelectionQuery`, `FetchType.EAGER` en vez de `join fetch`, sin
-  `select new` en HQL, `System.getenv` en un bloque `static`, `UPDATE` simple en H4, sin `@TempDir`
-  ni dependencias extra.
-- Decidí los nombres de las tablas, quitar comentarios y Javadoc y el formato de los commits.
-- Configuré la ejecución en IntelliJ y comprobé que `Main` funciona contra MySQL.
-
-El historial de commits sigue el formato del enunciado: un commit por historia (`H<n> <nombre>`)
-con su prueba.
