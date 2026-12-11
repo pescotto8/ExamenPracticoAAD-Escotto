@@ -3,10 +3,13 @@ package com.escotto.taller.service;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.model.dto.CitaCaraDTO;
 import com.escotto.taller.repository.CitaRepo;
 import com.escotto.taller.repository.ClienteRepo;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.List;
 import java.util.logging.Logger;
 
 /**
@@ -85,6 +88,21 @@ public class HibernateService {
         Cita movida = citaRepo.update(cita);
         LOGGER.info(() -> "Cita " + idCita + " movida del cliente " + idOrigen + " al " + idClienteDestino);
         return movida;
+    }
+
+    /**
+     * H9 citasCaras: citas cuyo importe supera el mínimo indicado, con fecha, motivo, importe,
+     * nombre del cliente y persona de contacto, de mayor a menor importe.
+     *
+     * @param importeMinimo importe que deben superar las citas
+     * @return citas caras ordenadas por importe descendente
+     * @throws IllegalArgumentException si el importe es nulo o negativo
+     */
+    public List<CitaCaraDTO> citasCaras(BigDecimal importeMinimo) {
+        if (importeMinimo == null || importeMinimo.signum() < 0) {
+            throw new IllegalArgumentException("El importe mínimo debe ser un número positivo");
+        }
+        return citaRepo.findImporteMayorQue(importeMinimo);
     }
 
     private void validarClienteNuevo(Cliente cliente) {

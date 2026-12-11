@@ -3,6 +3,7 @@ package com.escotto.taller.service;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.model.dto.CitaCaraDTO;
 import com.escotto.taller.repository.CitaRepoImpl;
 import com.escotto.taller.repository.ClienteRepoImpl;
 import com.escotto.taller.repository.HibernateTestUtil;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -153,5 +155,45 @@ class HibernateServiceTest {
         int idCita = guardado.getCitas().get(0).getId();
 
         assertThrows(IllegalArgumentException.class, () -> service.moverCita(idCita, guardado.getId()));
+    }
+
+    // ---------- H9 citasCaras ----------
+
+    private void guardarClientesConVariasCitas() {
+        Cliente ruiz = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        ruiz.addCita(cita(LocalDate.of(2026, 1, 10), "Aceite", "90.00"));
+        ruiz.addCita(cita(LocalDate.of(2026, 2, 10), "Embrague", "750.00"));
+        service.guardarClienteConCitas(ruiz);
+        Cliente perez = clienteNuevo("Grúas Pérez", "Ana Pérez");
+        perez.addCita(cita(LocalDate.of(2026, 3, 10), "Amortiguadores", "430.00"));
+        perez.addCita(cita(LocalDate.of(2026, 4, 10), "Revisión", "200.00"));
+        service.guardarClienteConCitas(perez);
+    }
+
+    @Test
+    void citasCaras_conCitasPorEncima_devuelveSoloEsasDeMayorAMenor() {
+        guardarClientesConVariasCitas();
+
+        List<CitaCaraDTO> caras = service.citasCaras(new BigDecimal("200.00"));
+
+        assertEquals(2, caras.size()); // 200 no supera 200
+        assertEquals("Embrague", caras.get(0).motivo());
+        assertEquals("Taxis Ruiz", caras.get(0).nombreCliente());
+        assertEquals("Luis Ruiz", caras.get(0).personaContacto());
+        assertEquals("Amortiguadores", caras.get(1).motivo());
+        assertEquals("Ana Pérez", caras.get(1).personaContacto());
+        assertEquals(LocalDate.of(2026, 3, 10), caras.get(1).fecha());
+    }
+
+    @Test
+    void citasCaras_ningunaSuperaElMinimo_devuelveListaVacia() {
+        guardarClientesConVariasCitas();
+
+        assertTrue(service.citasCaras(new BigDecimal("1000")).isEmpty());
+    }
+
+    @Test
+    void citasCaras_importeNegativo_lanzaIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> service.citasCaras(new BigDecimal("-1")));
     }
 }

@@ -50,6 +50,7 @@ public class Main {
             Cliente nuevo = probarH6(hibernateService);
             probarH7(hibernateService, nuevo.getId());
             probarH8(hibernateService, nuevo.getId());
+            probarH9(hibernateService);
         } finally {
             HibernateUtil.close();
         }
@@ -138,5 +139,12 @@ public class Main {
         System.out.println("  Cita " + movida.getId() + " (" + movida.getFecha() + ", " + movida.getMotivo()
                 + ", " + movida.getImporte() + " EUR) movida del cliente " + idClienteOrigen
                 + " al cliente " + movida.getCliente().getId() + " (" + movida.getCliente().getNombre() + ")");
+    }
+
+    private static void probarH9(HibernateService hibernateService) {
+        titulo("H9 citasCaras (importe > 300 EUR)");
+        hibernateService.citasCaras(new BigDecimal("300")).forEach(c ->
+                System.out.printf("  %s | %-32s | %8s EUR | %s (contacto: %s)%n",
+                        c.fecha(), c.motivo(), c.importe(), c.nombreCliente(), c.personaContacto()));
     }
 }
