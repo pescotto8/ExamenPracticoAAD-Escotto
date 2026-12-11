@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -59,6 +60,7 @@ public class Cliente implements Serializable {
 
     @Builder.Default
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    @OrderBy("fecha ASC")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Cita> citas = new ArrayList<>();

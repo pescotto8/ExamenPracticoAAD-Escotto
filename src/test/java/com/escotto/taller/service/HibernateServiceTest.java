@@ -1,5 +1,6 @@
 package com.escotto.taller.service;
 
+import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 import com.escotto.taller.repository.ClienteRepoImpl;
@@ -82,5 +83,26 @@ class HibernateServiceTest {
     void guardarClienteConCitas_sinNombre_lanzaIllegalArgument() {
         assertThrows(IllegalArgumentException.class,
                 () -> service.guardarClienteConCitas(clienteNuevo(" ", "Luis Ruiz")));
+    }
+
+    // ---------- H7 buscarFichaCompleta ----------
+
+    @Test
+    void buscarFichaCompleta_clienteExistente_devuelveClienteConTodasSusCitasOrdenadas() {
+        Cliente cliente = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        cliente.addCita(cita(LocalDate.of(2026, 5, 3), "Frenos", "200.00"));
+        cliente.addCita(cita(LocalDate.of(2026, 1, 10), "Cambio de aceite", "90.00"));
+        int id = service.guardarClienteConCitas(cliente).getId();
+
+        Cliente ficha = service.buscarFichaCompleta(id); // fuera de sesión: las citas ya están cargadas
+
+        assertEquals("Taxis Ruiz", ficha.getNombre());
+        assertEquals(2, ficha.getCitas().size());
+        assertEquals("Cambio de aceite", ficha.getCitas().get(0).getMotivo());
+    }
+
+    @Test
+    void buscarFichaCompleta_clienteInexistente_lanzaNotFound() {
+        assertThrows(NotFoundException.class, () -> service.buscarFichaCompleta(999));
     }
 }

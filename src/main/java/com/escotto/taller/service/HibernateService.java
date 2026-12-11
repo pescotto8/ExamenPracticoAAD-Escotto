@@ -1,5 +1,6 @@
 package com.escotto.taller.service;
 
+import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 import com.escotto.taller.repository.ClienteRepo;
@@ -43,6 +44,18 @@ public class HibernateService {
         Cliente guardado = clienteRepo.save(cliente);
         LOGGER.info(() -> "Cliente " + guardado.getId() + " guardado con " + guardado.getCitas().size() + " citas");
         return guardado;
+    }
+
+    /**
+     * H7 buscarFichaCompleta: ficha de un cliente con todas sus citas (ordenadas por fecha).
+     *
+     * @param idCliente id del cliente
+     * @return el cliente con sus citas cargadas
+     * @throws NotFoundException si no existe el cliente
+     */
+    public Cliente buscarFichaCompleta(int idCliente) {
+        return clienteRepo.findByIdConCitas(idCliente)
+                .orElseThrow(() -> new NotFoundException("No existe el cliente con id " + idCliente));
     }
 
     private void validarClienteNuevo(Cliente cliente) {

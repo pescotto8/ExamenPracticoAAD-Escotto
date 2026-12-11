@@ -45,7 +45,8 @@ public class Main {
         try {
             SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
             HibernateService hibernateService = new HibernateService(new ClienteRepoImpl(sessionFactory));
-            probarH6(hibernateService);
+            Cliente nuevo = probarH6(hibernateService);
+            probarH7(hibernateService, nuevo.getId());
         } finally {
             HibernateUtil.close();
         }
@@ -112,5 +113,15 @@ public class Main {
         System.out.println("  Guardado cliente " + guardado.getId() + " (" + guardado.getNombre()
                 + ") con " + guardado.getCitas().size() + " citas");
         return guardado;
+    }
+
+    private static void probarH7(HibernateService hibernateService, int idCliente) {
+        titulo("H7 buscarFichaCompleta");
+        Cliente ficha = hibernateService.buscarFichaCompleta(idCliente);
+        System.out.printf("  Cliente %d: %s (%s) | contacto: %s, tel. %s | alta: %s | última cita: %s%n",
+                ficha.getId(), ficha.getNombre(), ficha.getTipo(), ficha.getPersonaContacto(),
+                ficha.getTelefonoContacto(), ficha.getFechaAlta(), ficha.getUltimaCita());
+        ficha.getCitas().forEach(c -> System.out.printf("    - Cita %d: %s | %s | %s EUR%n",
+                c.getId(), c.getFecha(), c.getMotivo(), c.getImporte()));
     }
 }

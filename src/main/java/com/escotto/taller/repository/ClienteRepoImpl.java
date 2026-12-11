@@ -44,4 +44,16 @@ public class ClienteRepoImpl implements ClienteRepo {
             throw new DataAccessException("Error al buscar el cliente " + nombre, e);
         }
     }
+
+    @Override
+    public Optional<Cliente> findByIdConCitas(Integer id) {
+        try {
+            return sessionFactory.fromSession(session -> session
+                    .createSelectionQuery("from Cliente c left join fetch c.citas where c.id = :id", Cliente.class)
+                    .setParameter("id", id)
+                    .uniqueResultOptional());
+        } catch (HibernateException e) {
+            throw new DataAccessException("Error al buscar la ficha del cliente " + id, e);
+        }
+    }
 }
