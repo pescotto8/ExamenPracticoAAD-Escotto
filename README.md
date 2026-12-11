@@ -84,8 +84,9 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
   Logging con `java.util.logging`.
 
 ## Uso de IA
-He usado Claude Code como asistente, con las reglas de `AGENTS.md`. La IA redactó el plan inicial
-(`planning.md`, `entities.md`) y escribió la mayor parte del código y de los tests, historia a historia.
+He usado Claude Code como asistente, con las reglas de `AGENTS.md`. El plan de diseño se entrega
+en papel; la IA redactó un borrador inicial (`planning.md`, ya retirado del repositorio) y
+`entities.md`, y escribió la mayor parte del código y de los tests, historia a historia.
 
 Mi parte:
 - Escribí el enunciado en el proyecto y aporté `clientes.json`.
