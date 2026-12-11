@@ -1,5 +1,7 @@
 package com.escotto.taller.service;
 
+import com.escotto.taller.model.Cita;
+import com.escotto.taller.model.Cliente;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +12,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,5 +67,47 @@ class JdbcServiceTest {
         service.crearEsquema();
 
         assertEquals(0, contar("clientes"));
+    }
+
+    // ---------- H3 importarClientes ----------
+
+    private List<Cliente> clientesJson() {
+        Cliente lara = Cliente.builder().nombre("Transportes Lara").tipo("Empresa")
+                .personaContacto("Elena Lara").fechaAlta(LocalDate.of(2020, 9, 1)).build();
+        Cliente medina = Cliente.builder().nombre("Construcciones Medina").tipo("Empresa")
+                .personaContacto("Antonio Medina").ultimaCita(LocalDate.of(2026, 2, 18)).build();
+        medina.addCita(Cita.builder().fecha(LocalDate.of(2025, 6, 12)).motivo("Neumáticos")
+                .importe(new BigDecimal("480.00")).build());
+        medina.addCita(Cita.builder().fecha(LocalDate.of(2026, 2, 18)).motivo("Revisión")
+                .importe(new BigDecimal("150.00")).build());
+        return List.of(lara, medina);
+    }
+
+    @Test
+    void importarClientes_bdVacia_insertaTodosConSusCitas() throws SQLException {
+        int insertados = service.importarClientes(clientesJson());
+
+        assertEquals(2, insertados);
+        assertEquals(2, contar("clientes"));
+        assertEquals(2, contar("citas"));
+    }
+
+    @Test
+    void importarClientes_ejecutadoDosVeces_laSegundaInsertaCero() throws SQLException {
+        service.importarClientes(clientesJson());
+
+        int segunda = service.importarClientes(clientesJson());
+
+        assertEquals(0, segunda);
+        assertEquals(2, contar("clientes"));
+        assertEquals(2, contar("citas"));
+    }
+
+    @Test
+    void importarClientes_mismoNombreOtroContacto_seConsideraClienteNuevo() {
+        service.importarClientes(clientesJson());
+        Cliente otro = Cliente.builder().nombre("Transportes Lara").personaContacto("Pedro Lara").build();
+
+        assertEquals(1, service.importarClientes(List.of(otro)));
     }
 }

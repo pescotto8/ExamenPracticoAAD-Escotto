@@ -28,6 +28,7 @@ public class Main {
             JdbcService jdbcService = new JdbcService(DatabaseConfig.getDataSource());
             titulo("Preparando la base de datos vacía");
             jdbcService.crearEsquema();
+            probarH3(jdbcService, clientes);
         } finally {
             DatabaseConfig.close();
         }
@@ -52,5 +53,11 @@ public class Main {
         Path sinCitas = ficherosService.generarAgenda(clientes, LocalDate.of(2026, 12, 25));
         System.out.println("  Agenda con citas generada en: " + conCitas);
         System.out.println("  Agenda sin citas generada en: " + sinCitas);
+    }
+
+    private static void probarH3(JdbcService jdbcService, List<Cliente> clientes) {
+        titulo("H3 importarClientes");
+        System.out.println("  Primera importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
+        System.out.println("  Segunda importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
     }
 }
