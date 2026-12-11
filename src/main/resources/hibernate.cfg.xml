@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- URL, usuario y contraseña se añaden en HibernateUtil (variables de entorno / application.properties) -->
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.format_sql">true</property>
+        <!-- El esquema lo crea schema.sql: Hibernate solo comprueba que coincide con las entidades -->
+        <property name="hibernate.hbm2ddl.auto">validate</property>
+
+        <mapping class="com.escotto.taller.model.Cliente"/>
+        <mapping class="com.escotto.taller.model.Cita"/>
+    </session-factory>
+</hibernate-configuration>
