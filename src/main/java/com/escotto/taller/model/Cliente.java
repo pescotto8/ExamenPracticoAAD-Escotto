@@ -32,7 +32,7 @@ import java.util.List;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Entity
-@Table(name = "clientes")
+@Table(name = "cliente")
 public class Cliente implements Serializable {
 
     @Id
@@ -43,7 +43,7 @@ public class Cliente implements Serializable {
     private String nombre;
 
     /** "Empresa" o "Particular". */
-    @Column(name = "tipo")
+    @Column(name = "tipo", nullable = false)
     private String tipo;
 
     @Column(name = "fecha_alta")

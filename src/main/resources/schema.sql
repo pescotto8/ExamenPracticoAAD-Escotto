@@ -1,23 +1,21 @@
--- Esquema de la BD del taller. Main lo ejecuta al arrancar para partir de la BD vacía.
-DROP TABLE IF EXISTS citas;
-DROP TABLE IF EXISTS clientes;
+DROP TABLE IF EXISTS cita;
+DROP TABLE IF EXISTS cliente;
 
-CREATE TABLE clientes (
-    id                INT AUTO_INCREMENT PRIMARY KEY,
-    nombre            VARCHAR(100) NOT NULL,
-    tipo              VARCHAR(20),
-    fecha_alta        DATE,
-    persona_contacto  VARCHAR(100) NOT NULL,
-    telefono_contacto VARCHAR(20),
-    ultima_cita       DATE NULL,
-    CONSTRAINT uq_cliente UNIQUE (nombre, persona_contacto)
+CREATE TABLE cliente (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL,
+  tipo VARCHAR(30) NOT NULL,
+  fecha_alta DATE,
+  persona_contacto VARCHAR(80) NOT NULL,
+  telefono_contacto VARCHAR(20),
+  ultima_cita DATE
 );
 
-CREATE TABLE citas (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    fecha      DATE NOT NULL,
-    motivo     VARCHAR(255) NOT NULL,
-    importe    DECIMAL(10,2) NOT NULL,
-    cliente_id INT NOT NULL,
-    CONSTRAINT fk_cita_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+CREATE TABLE cita (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  fecha DATE NOT NULL,
+  motivo VARCHAR(100),
+  importe DECIMAL(8,2) NOT NULL,
+  cliente_id INT NOT NULL,
+  FOREIGN KEY (cliente_id) REFERENCES cliente(id)
 );

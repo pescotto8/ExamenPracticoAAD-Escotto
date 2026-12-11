@@ -16,7 +16,7 @@ y una `SessionFactory`, que se inyectan por constructor.
 ## Requisitos
 - JDK 27
 - Maven 3.9+ (o el Maven integrado de IntelliJ)
-- MySQL 8. Por defecto `localhost:3308`; la base de datos `taller` se crea sola con `createDatabaseIfNotExist`.
+- MySQL 8. Por defecto `localhost:3308`; la base de datos `taller_clientes` se crea sola con `createDatabaseIfNotExist`, o a mano con `sql/taller_clientes.sql`.
 
 ## Configuración
 Las credenciales **no están en el repositorio**. Hay dos opciones:
@@ -25,13 +25,13 @@ Las credenciales **no están en el repositorio**. Hay dos opciones:
 2. copiar `application.properties.example` como `application.properties` en la raíz del
    proyecto (está en `.gitignore`) y rellenarlo:
    ```properties
-   DB_URL=jdbc:mysql://localhost:3308/taller?createDatabaseIfNotExist=true
+   DB_URL=jdbc:mysql://localhost:3308/taller_clientes?createDatabaseIfNotExist=true
    DB_USER=root
    DB_PASSWORD=...
    ```
 
 El esquema (`src/main/resources/schema.sql`) lo ejecuta `Main` al arrancar: borra y crea
-las tablas `clientes` y `citas`, para que la prueba parta de la base de datos vacía.
+las tablas `cliente` y `cita`, para que la prueba parta de la base de datos vacía.
 
 ## Compilar, ejecutar y probar
 ```bash
@@ -67,7 +67,7 @@ data/clientes.json             datos de partida (las agendas generadas no se ver
 - **H2 generarAgenda**: Stream API (`flatMap` → `filter` por fecha → `sorted` por nombre de
   cliente) y escritura con `BufferedWriter`. Si no hay citas, el fichero lo indica.
 - **H3 importarClientes**: un cliente existe si coinciden nombre y persona de contacto
-  (además hay una restricción `UNIQUE` en la BD). Se importan también sus citas, y todo va en
+  (se comprueba con un SELECT antes de insertar). Se importan también sus citas, y todo va en
   una transacción. La segunda importación inserta 0.
 - **H4 registrarCita**: el `UPDATE` de `ultima_cita` y el `INSERT` de la cita comparten conexión
   con `setAutoCommit(false)`, y se hace `commit` o `rollback`. `ultima_cita` nunca retrocede (`GREATEST`).

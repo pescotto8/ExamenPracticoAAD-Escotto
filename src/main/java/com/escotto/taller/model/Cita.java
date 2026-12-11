@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Cita concertada con un cliente (tabla {@code citas}). Lado N de la relación Cliente 1:N Cita.
+ * Cita concertada con un cliente (tabla {@code cita}). Lado N de la relación Cliente 1:N Cita.
  */
 @Data
 @Builder
@@ -30,7 +30,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Entity
-@Table(name = "citas")
+@Table(name = "cita")
 public class Cita implements Serializable {
 
     @Id
@@ -40,10 +40,10 @@ public class Cita implements Serializable {
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
 
-    @Column(name = "motivo", nullable = false)
+    @Column(name = "motivo")
     private String motivo;
 
-    @Column(name = "importe", nullable = false, precision = 10, scale = 2)
+    @Column(name = "importe", nullable = false, precision = 8, scale = 2)
     private BigDecimal importe;
 
     /** Referencia al cliente: excluida del JSON y del toString para evitar la recursión infinita. */

@@ -32,20 +32,20 @@ public class JdbcService {
     private static final String SCRIPT_ESQUEMA = "/schema.sql";
 
     private static final String SQL_EXISTE_CLIENTE =
-            "SELECT id FROM clientes WHERE nombre = ? AND persona_contacto = ?";
+            "SELECT id FROM cliente WHERE nombre = ? AND persona_contacto = ?";
     private static final String SQL_INSERT_CLIENTE =
-            "INSERT INTO clientes (nombre, tipo, fecha_alta, persona_contacto, telefono_contacto, ultima_cita) "
+            "INSERT INTO cliente (nombre, tipo, fecha_alta, persona_contacto, telefono_contacto, ultima_cita) "
                     + "VALUES (?, ?, ?, ?, ?, ?)";
     private static final String SQL_INSERT_CITA =
-            "INSERT INTO citas (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
+            "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
 
     /** ultima_cita pasa a ser la fecha más reciente entre la que tenía y la de la nueva cita. */
     private static final String SQL_ACTUALIZAR_ULTIMA_CITA =
-            "UPDATE clientes SET ultima_cita = GREATEST(COALESCE(ultima_cita, ?), ?) WHERE id = ?";
+            "UPDATE cliente SET ultima_cita = GREATEST(COALESCE(ultima_cita, ?), ?) WHERE id = ?";
 
     private static final String SQL_FACTURACION =
             "SELECT c.id AS cliente_id, COALESCE(SUM(ci.importe), 0) AS total "
-                    + "FROM clientes c LEFT JOIN citas ci ON ci.cliente_id = c.id "
+                    + "FROM cliente c LEFT JOIN cita ci ON ci.cliente_id = c.id "
                     + "GROUP BY c.id ORDER BY c.id";
 
     private final DataSource dataSource;
@@ -67,7 +67,7 @@ public class JdbcService {
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement()) {
             for (String sentencia : script.split(";")) {
-                String sql = sentencia.replaceAll("(?m)^--.*$", "").trim();
+                String sql = sentencia.trim();
                 if (!sql.isEmpty()) {
                     stmt.execute(sql);
                 }

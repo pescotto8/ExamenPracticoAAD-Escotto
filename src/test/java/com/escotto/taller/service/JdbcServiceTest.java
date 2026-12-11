@@ -56,20 +56,20 @@ class JdbcServiceTest {
 
     @Test
     void crearEsquema_bdNueva_creaTablasVacias() throws SQLException {
-        assertEquals(0, contar("clientes"));
-        assertEquals(0, contar("citas"));
+        assertEquals(0, contar("cliente"));
+        assertEquals(0, contar("cita"));
     }
 
     @Test
     void crearEsquema_ejecutadoDosVeces_dejaLaBdVacia() throws SQLException {
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement()) {
-            stmt.execute("INSERT INTO clientes (nombre, persona_contacto) VALUES ('X', 'Y')");
+            stmt.execute("INSERT INTO cliente (nombre, tipo, persona_contacto) VALUES ('X', 'Empresa', 'Y')");
         }
 
         service.crearEsquema();
 
-        assertEquals(0, contar("clientes"));
+        assertEquals(0, contar("cliente"));
     }
 
     // ---------- H3 importarClientes ----------
@@ -91,8 +91,8 @@ class JdbcServiceTest {
         int insertados = service.importarClientes(clientesJson());
 
         assertEquals(2, insertados);
-        assertEquals(2, contar("clientes"));
-        assertEquals(2, contar("citas"));
+        assertEquals(2, contar("cliente"));
+        assertEquals(2, contar("cita"));
     }
 
     @Test
@@ -102,14 +102,14 @@ class JdbcServiceTest {
         int segunda = service.importarClientes(clientesJson());
 
         assertEquals(0, segunda);
-        assertEquals(2, contar("clientes"));
-        assertEquals(2, contar("citas"));
+        assertEquals(2, contar("cliente"));
+        assertEquals(2, contar("cita"));
     }
 
     @Test
     void importarClientes_mismoNombreOtroContacto_seConsideraClienteNuevo() {
         service.importarClientes(clientesJson());
-        Cliente otro = Cliente.builder().nombre("Transportes Lara").personaContacto("Pedro Lara").build();
+        Cliente otro = Cliente.builder().nombre("Transportes Lara").tipo("Empresa").personaContacto("Pedro Lara").build();
 
         assertEquals(1, service.importarClientes(List.of(otro)));
     }
@@ -118,7 +118,7 @@ class JdbcServiceTest {
 
     private LocalDate ultimaCitaDe(String nombre) throws SQLException {
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement("SELECT ultima_cita FROM clientes WHERE nombre = ?")) {
+             PreparedStatement ps = conn.prepareStatement("SELECT ultima_cita FROM cliente WHERE nombre = ?")) {
             ps.setString(1, nombre);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
@@ -140,7 +140,7 @@ class JdbcServiceTest {
         int idCita = service.registrarCita(1, cita(fecha, "90.00"));
 
         assertTrue(idCita > 0);
-        assertEquals(3, contar("citas"));
+        assertEquals(3, contar("cita"));
         assertEquals(fecha, ultimaCitaDe("Transportes Lara"));
     }
 
@@ -158,17 +158,17 @@ class JdbcServiceTest {
         service.importarClientes(clientesJson());
 
         assertThrows(NotFoundException.class, () -> service.registrarCita(99, cita(LocalDate.now(), "10.00")));
-        assertEquals(2, contar("citas"));
+        assertEquals(2, contar("cita"));
     }
 
     @Test
     void registrarCita_falloAlInsertarCita_haceRollbackDeUltimaCita() throws SQLException {
         service.importarClientes(clientesJson());
-        Cita sinMotivo = Cita.builder().fecha(LocalDate.of(2026, 12, 20)).importe(BigDecimal.ONE).build();
+        Cita sinImporte = Cita.builder().fecha(LocalDate.of(2026, 12, 20)).motivo("Sin importe").build();
 
-        assertThrows(DataAccessException.class, () -> service.registrarCita(1, sinMotivo));
+        assertThrows(DataAccessException.class, () -> service.registrarCita(1, sinImporte));
         assertNull(ultimaCitaDe("Transportes Lara"));
-        assertEquals(2, contar("citas"));
+        assertEquals(2, contar("cita"));
     }
 
     // ---------- H5 facturacionPorCliente ----------

@@ -1,5 +1,5 @@
 # Copia este fichero como application.properties (está en .gitignore) y pon tus datos.
 # También se pueden definir como variables de entorno con el mismo nombre.
-DB_URL=jdbc:mysql://localhost:3308/taller?createDatabaseIfNotExist=true
+DB_URL=jdbc:mysql://localhost:3308/taller_clientes?createDatabaseIfNotExist=true
 DB_USER=root
 DB_PASSWORD=cambiame
