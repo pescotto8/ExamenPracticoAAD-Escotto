@@ -32,6 +32,7 @@ public class Main {
             jdbcService.crearEsquema();
             probarH3(jdbcService, clientes);
             probarH4(jdbcService);
+            probarH5(jdbcService);
         } finally {
             DatabaseConfig.close();
         }
@@ -73,5 +74,11 @@ public class Main {
                 .build();
         int idCita = jdbcService.registrarCita(1, cita);
         System.out.println("  Cita " + idCita + " registrada para el cliente 1; su ultima_cita pasa a " + cita.getFecha());
+    }
+
+    private static void probarH5(JdbcService jdbcService) {
+        titulo("H5 facturacionPorCliente");
+        jdbcService.facturacionPorCliente().forEach(f ->
+                System.out.printf("  Cliente %d -> %s EUR%n", f.clienteId(), f.total()));
     }
 }

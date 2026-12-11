@@ -4,6 +4,7 @@ import com.escotto.taller.exception.DataAccessException;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.model.dto.FacturacionCliente;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -168,5 +169,26 @@ class JdbcServiceTest {
         assertThrows(DataAccessException.class, () -> service.registrarCita(1, sinMotivo));
         assertNull(ultimaCitaDe("Transportes Lara"));
         assertEquals(2, contar("citas"));
+    }
+
+    // ---------- H5 facturacionPorCliente ----------
+
+    @Test
+    void facturacionPorCliente_bdVacia_devuelveListaVacia() {
+        assertTrue(service.facturacionPorCliente().isEmpty());
+    }
+
+    @Test
+    void facturacionPorCliente_conCitas_sumaImportesPorCliente() {
+        service.importarClientes(clientesJson());
+        service.registrarCita(2, cita(LocalDate.of(2026, 12, 20), "70.00"));
+
+        List<FacturacionCliente> facturacion = service.facturacionPorCliente();
+
+        assertEquals(2, facturacion.size());
+        assertEquals(1, facturacion.get(0).clienteId());
+        assertEquals(0, BigDecimal.ZERO.compareTo(facturacion.get(0).total()));     // sin citas
+        assertEquals(2, facturacion.get(1).clienteId());
+        assertEquals(0, new BigDecimal("700.00").compareTo(facturacion.get(1).total())); // 480 + 150 + 70
     }
 }

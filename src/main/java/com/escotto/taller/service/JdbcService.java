@@ -5,6 +5,7 @@ import com.escotto.taller.exception.FicheroException;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.model.dto.FacturacionCliente;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -17,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -40,6 +42,11 @@ public class JdbcService {
     /** ultima_cita pasa a ser la fecha más reciente entre la que tenía y la de la nueva cita. */
     private static final String SQL_ACTUALIZAR_ULTIMA_CITA =
             "UPDATE clientes SET ultima_cita = GREATEST(COALESCE(ultima_cita, ?), ?) WHERE id = ?";
+
+    private static final String SQL_FACTURACION =
+            "SELECT c.id AS cliente_id, COALESCE(SUM(ci.importe), 0) AS total "
+                    + "FROM clientes c LEFT JOIN citas ci ON ci.cliente_id = c.id "
+                    + "GROUP BY c.id ORDER BY c.id";
 
     private final DataSource dataSource;
 
@@ -146,6 +153,31 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new DataAccessException("Error al registrar la cita del cliente " + idCliente, e);
         }
+    }
+
+    /**
+     * H5 facturacionPorCliente: importe total facturado a cada cliente, identificado por su id.
+     * Los clientes sin citas aparecen con total 0.
+     *
+     * @return una fila por cliente, ordenadas por id
+     * @throws DataAccessException si falla la consulta
+     */
+    public List<FacturacionCliente> facturacionPorCliente() {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FACTURACION);
+             ResultSet rs = ps.executeQuery()) {
+            List<FacturacionCliente> resultado = new ArrayList<>();
+            while (rs.next()) {
+                resultado.add(mapFacturacion(rs));
+            }
+            return resultado;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error al calcular la facturación por cliente", e);
+        }
+    }
+
+    private FacturacionCliente mapFacturacion(ResultSet rs) throws SQLException {
+        return new FacturacionCliente(rs.getInt("cliente_id"), rs.getBigDecimal("total"));
     }
 
     private int actualizarUltimaCita(Connection conn, int idCliente, LocalDate fecha) throws SQLException {
