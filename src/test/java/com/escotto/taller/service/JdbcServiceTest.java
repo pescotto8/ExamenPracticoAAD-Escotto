@@ -1,5 +1,7 @@
 package com.escotto.taller.service;
 
+import com.escotto.taller.exception.DataAccessException;
+import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 import org.h2.jdbcx.JdbcDataSource;
@@ -109,5 +111,62 @@ class JdbcServiceTest {
         Cliente otro = Cliente.builder().nombre("Transportes Lara").personaContacto("Pedro Lara").build();
 
         assertEquals(1, service.importarClientes(List.of(otro)));
+    }
+
+    // ---------- H4 registrarCita ----------
+
+    private LocalDate ultimaCitaDe(String nombre) throws SQLException {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT ultima_cita FROM clientes WHERE nombre = ?")) {
+            ps.setString(1, nombre);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                java.sql.Date fecha = rs.getDate(1);
+                return fecha == null ? null : fecha.toLocalDate();
+            }
+        }
+    }
+
+    private Cita cita(LocalDate fecha, String importe) {
+        return Cita.builder().fecha(fecha).motivo("Cambio de aceite").importe(new BigDecimal(importe)).build();
+    }
+
+    @Test
+    void registrarCita_clienteExistente_insertaCitaYActualizaUltimaCita() throws SQLException {
+        service.importarClientes(clientesJson()); // Transportes Lara tiene id 1 y ultima_cita null
+        LocalDate fecha = LocalDate.of(2026, 12, 20);
+
+        int idCita = service.registrarCita(1, cita(fecha, "90.00"));
+
+        assertTrue(idCita > 0);
+        assertEquals(3, contar("citas"));
+        assertEquals(fecha, ultimaCitaDe("Transportes Lara"));
+    }
+
+    @Test
+    void registrarCita_citaAnteriorALaUltima_noRetrocedeUltimaCita() throws SQLException {
+        service.importarClientes(clientesJson()); // Medina (id 2) tiene ultima_cita 2026-02-18
+
+        service.registrarCita(2, cita(LocalDate.of(2024, 1, 1), "50.00"));
+
+        assertEquals(LocalDate.of(2026, 2, 18), ultimaCitaDe("Construcciones Medina"));
+    }
+
+    @Test
+    void registrarCita_clienteInexistente_lanzaNotFoundYNoInsertaNada() throws SQLException {
+        service.importarClientes(clientesJson());
+
+        assertThrows(NotFoundException.class, () -> service.registrarCita(99, cita(LocalDate.now(), "10.00")));
+        assertEquals(2, contar("citas"));
+    }
+
+    @Test
+    void registrarCita_falloAlInsertarCita_haceRollbackDeUltimaCita() throws SQLException {
+        service.importarClientes(clientesJson());
+        Cita sinMotivo = Cita.builder().fecha(LocalDate.of(2026, 12, 20)).importe(BigDecimal.ONE).build();
+
+        assertThrows(DataAccessException.class, () -> service.registrarCita(1, sinMotivo));
+        assertNull(ultimaCitaDe("Transportes Lara"));
+        assertEquals(2, contar("citas"));
     }
 }

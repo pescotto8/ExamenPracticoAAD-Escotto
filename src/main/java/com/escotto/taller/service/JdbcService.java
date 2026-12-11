@@ -2,6 +2,7 @@ package com.escotto.taller.service;
 
 import com.escotto.taller.exception.DataAccessException;
 import com.escotto.taller.exception.FicheroException;
+import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 
@@ -35,6 +36,10 @@ public class JdbcService {
                     + "VALUES (?, ?, ?, ?, ?, ?)";
     private static final String SQL_INSERT_CITA =
             "INSERT INTO citas (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
+
+    /** ultima_cita pasa a ser la fecha más reciente entre la que tenía y la de la nueva cita. */
+    private static final String SQL_ACTUALIZAR_ULTIMA_CITA =
+            "UPDATE clientes SET ultima_cita = GREATEST(COALESCE(ultima_cita, ?), ?) WHERE id = ?";
 
     private final DataSource dataSource;
 
@@ -109,6 +114,46 @@ public class JdbcService {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Error al importar los clientes", e);
+        }
+    }
+
+    /**
+     * H4 registrarCita: inserta una cita para un cliente existente y actualiza su
+     * {@code ultima_cita}. Ambas operaciones van en la misma transacción: o se hacen las dos o ninguna.
+     *
+     * @param idCliente id del cliente en la BD
+     * @param cita      cita a registrar (fecha, motivo e importe)
+     * @return id generado para la cita
+     * @throws NotFoundException   si el cliente no existe (se hace rollback)
+     * @throws DataAccessException si falla la base de datos (se hace rollback)
+     */
+    public int registrarCita(int idCliente, Cita cita) {
+        try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                if (actualizarUltimaCita(conn, idCliente, cita.getFecha()) == 0) {
+                    conn.rollback();
+                    throw new NotFoundException("No existe el cliente con id " + idCliente);
+                }
+                int idCita = insertarCita(conn, cita, idCliente);
+                conn.commit();
+                LOGGER.info(() -> "Cita " + idCita + " registrada para el cliente " + idCliente);
+                return idCita;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Error al registrar la cita del cliente " + idCliente, e);
+        }
+    }
+
+    private int actualizarUltimaCita(Connection conn, int idCliente, LocalDate fecha) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_ACTUALIZAR_ULTIMA_CITA)) {
+            ps.setDate(1, toSqlDate(fecha));
+            ps.setDate(2, toSqlDate(fecha));
+            ps.setInt(3, idCliente);
+            return ps.executeUpdate();
         }
     }
 

@@ -1,10 +1,12 @@
 package com.escotto.taller;
 
 import com.escotto.taller.config.DatabaseConfig;
+import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
 import com.escotto.taller.service.FicherosService;
 import com.escotto.taller.service.JdbcService;
 
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -29,6 +31,7 @@ public class Main {
             titulo("Preparando la base de datos vacía");
             jdbcService.crearEsquema();
             probarH3(jdbcService, clientes);
+            probarH4(jdbcService);
         } finally {
             DatabaseConfig.close();
         }
@@ -59,5 +62,16 @@ public class Main {
         titulo("H3 importarClientes");
         System.out.println("  Primera importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
         System.out.println("  Segunda importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
+    }
+
+    private static void probarH4(JdbcService jdbcService) {
+        titulo("H4 registrarCita");
+        Cita cita = Cita.builder()
+                .fecha(LocalDate.of(2026, 12, 15))
+                .motivo("Revisión de luces")
+                .importe(new BigDecimal("60.00"))
+                .build();
+        int idCita = jdbcService.registrarCita(1, cita);
+        System.out.println("  Cita " + idCita + " registrada para el cliente 1; su ultima_cita pasa a " + cita.getFecha());
     }
 }
