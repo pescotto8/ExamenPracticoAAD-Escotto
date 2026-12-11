@@ -3,6 +3,7 @@ package com.escotto.taller.service;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.CitaRepoImpl;
 import com.escotto.taller.repository.ClienteRepoImpl;
 import com.escotto.taller.repository.HibernateTestUtil;
 import org.hibernate.SessionFactory;
@@ -26,7 +27,7 @@ class HibernateServiceTest {
     @BeforeEach
     void setUp() {
         sessionFactory = HibernateTestUtil.crearSessionFactory();
-        service = new HibernateService(new ClienteRepoImpl(sessionFactory));
+        service = new HibernateService(new ClienteRepoImpl(sessionFactory), new CitaRepoImpl(sessionFactory));
     }
 
     @AfterEach
@@ -104,5 +105,53 @@ class HibernateServiceTest {
     @Test
     void buscarFichaCompleta_clienteInexistente_lanzaNotFound() {
         assertThrows(NotFoundException.class, () -> service.buscarFichaCompleta(999));
+    }
+
+    // ---------- H8 moverCita ----------
+
+    @Test
+    void moverCita_datosValidos_laCitaPasaAlDestinoConservandoSusDatos() {
+        Cliente origen = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        origen.addCita(cita(LocalDate.of(2026, 5, 3), "Frenos", "200.00"));
+        origen = service.guardarClienteConCitas(origen);
+        Cliente destino = service.guardarClienteConCitas(clienteNuevo("Grúas Pérez", "Ana Pérez"));
+        int idCita = origen.getCitas().get(0).getId();
+
+        service.moverCita(idCita, destino.getId());
+
+        assertTrue(service.buscarFichaCompleta(origen.getId()).getCitas().isEmpty());
+        Cita movida = service.buscarFichaCompleta(destino.getId()).getCitas().get(0);
+        assertEquals(idCita, movida.getId());
+        assertEquals(LocalDate.of(2026, 5, 3), movida.getFecha());
+        assertEquals("Frenos", movida.getMotivo());
+        assertEquals(0, new BigDecimal("200.00").compareTo(movida.getImporte()));
+    }
+
+    @Test
+    void moverCita_citaInexistente_lanzaNotFound() {
+        Cliente destino = service.guardarClienteConCitas(clienteNuevo("Grúas Pérez", "Ana Pérez"));
+
+        assertThrows(NotFoundException.class, () -> service.moverCita(999, destino.getId()));
+    }
+
+    @Test
+    void moverCita_clienteDestinoInexistente_lanzaNotFoundYNoCambiaNada() {
+        Cliente origen = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        origen.addCita(cita(LocalDate.of(2026, 5, 3), "Frenos", "200.00"));
+        origen = service.guardarClienteConCitas(origen);
+        int idCita = origen.getCitas().get(0).getId();
+
+        assertThrows(NotFoundException.class, () -> service.moverCita(idCita, 999));
+        assertEquals(1, service.buscarFichaCompleta(origen.getId()).getCitas().size());
+    }
+
+    @Test
+    void moverCita_mismoCliente_lanzaIllegalArgument() {
+        Cliente origen = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
+        origen.addCita(cita(LocalDate.of(2026, 5, 3), "Frenos", "200.00"));
+        Cliente guardado = service.guardarClienteConCitas(origen);
+        int idCita = guardado.getCitas().get(0).getId();
+
+        assertThrows(IllegalArgumentException.class, () -> service.moverCita(idCita, guardado.getId()));
     }
 }

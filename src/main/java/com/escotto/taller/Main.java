@@ -4,6 +4,7 @@ import com.escotto.taller.config.DatabaseConfig;
 import com.escotto.taller.config.HibernateUtil;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.CitaRepoImpl;
 import com.escotto.taller.repository.ClienteRepoImpl;
 import com.escotto.taller.service.FicherosService;
 import com.escotto.taller.service.HibernateService;
@@ -44,9 +45,11 @@ public class Main {
         // ---------- Servicio Hibernate ----------
         try {
             SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
-            HibernateService hibernateService = new HibernateService(new ClienteRepoImpl(sessionFactory));
+            HibernateService hibernateService = new HibernateService(
+                    new ClienteRepoImpl(sessionFactory), new CitaRepoImpl(sessionFactory));
             Cliente nuevo = probarH6(hibernateService);
             probarH7(hibernateService, nuevo.getId());
+            probarH8(hibernateService, nuevo.getId());
         } finally {
             HibernateUtil.close();
         }
@@ -123,5 +126,17 @@ public class Main {
                 ficha.getTelefonoContacto(), ficha.getFechaAlta(), ficha.getUltimaCita());
         ficha.getCitas().forEach(c -> System.out.printf("    - Cita %d: %s | %s | %s EUR%n",
                 c.getId(), c.getFecha(), c.getMotivo(), c.getImporte()));
+    }
+
+    /**
+     * Mueve la primera cita del cliente creado en H6 a "Transportes Lara" (id 1 tras importar en H3).
+     */
+    private static void probarH8(HibernateService hibernateService, int idClienteOrigen) {
+        titulo("H8 moverCita");
+        int idCita = hibernateService.buscarFichaCompleta(idClienteOrigen).getCitas().get(0).getId();
+        Cita movida = hibernateService.moverCita(idCita, 1);
+        System.out.println("  Cita " + movida.getId() + " (" + movida.getFecha() + ", " + movida.getMotivo()
+                + ", " + movida.getImporte() + " EUR) movida del cliente " + idClienteOrigen
+                + " al cliente " + movida.getCliente().getId() + " (" + movida.getCliente().getNombre() + ")");
     }
 }

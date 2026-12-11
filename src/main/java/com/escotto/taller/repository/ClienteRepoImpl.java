@@ -56,4 +56,13 @@ public class ClienteRepoImpl implements ClienteRepo {
             throw new DataAccessException("Error al buscar la ficha del cliente " + id, e);
         }
     }
+
+    @Override
+    public Optional<Cliente> findById(Integer id) {
+        try {
+            return sessionFactory.fromSession(session -> Optional.ofNullable(session.find(Cliente.class, id)));
+        } catch (HibernateException e) {
+            throw new DataAccessException("Error al buscar el cliente " + id, e);
+        }
+    }
 }

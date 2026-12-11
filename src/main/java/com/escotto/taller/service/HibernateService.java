@@ -3,6 +3,7 @@ package com.escotto.taller.service;
 import com.escotto.taller.exception.NotFoundException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import com.escotto.taller.repository.CitaRepo;
 import com.escotto.taller.repository.ClienteRepo;
 
 import java.util.Comparator;
@@ -17,12 +18,15 @@ public class HibernateService {
     private static final Logger LOGGER = Logger.getLogger(HibernateService.class.getName());
 
     private final ClienteRepo clienteRepo;
+    private final CitaRepo citaRepo;
 
     /**
      * @param clienteRepo repositorio de clientes
+     * @param citaRepo    repositorio de citas
      */
-    public HibernateService(ClienteRepo clienteRepo) {
+    public HibernateService(ClienteRepo clienteRepo, CitaRepo citaRepo) {
         this.clienteRepo = clienteRepo;
+        this.citaRepo = citaRepo;
     }
 
     /**
@@ -56,6 +60,31 @@ public class HibernateService {
     public Cliente buscarFichaCompleta(int idCliente) {
         return clienteRepo.findByIdConCitas(idCliente)
                 .orElseThrow(() -> new NotFoundException("No existe el cliente con id " + idCliente));
+    }
+
+    /**
+     * H8 moverCita: pasa una cita registrada en el cliente equivocado a otro cliente.
+     * Solo cambia el cliente (la FK); fecha, motivo e importe se conservan.
+     *
+     * @param idCita           id de la cita a mover
+     * @param idClienteDestino id del cliente al que pasa la cita
+     * @return la cita ya asignada al cliente de destino
+     * @throws NotFoundException        si no existe la cita o el cliente de destino
+     * @throws IllegalArgumentException si la cita ya pertenece al cliente de destino
+     */
+    public Cita moverCita(int idCita, int idClienteDestino) {
+        Cita cita = citaRepo.findById(idCita)
+                .orElseThrow(() -> new NotFoundException("No existe la cita con id " + idCita));
+        Cliente destino = clienteRepo.findById(idClienteDestino)
+                .orElseThrow(() -> new NotFoundException("No existe el cliente con id " + idClienteDestino));
+        Integer idOrigen = cita.getCliente().getId();
+        if (idOrigen.equals(destino.getId())) {
+            throw new IllegalArgumentException("La cita " + idCita + " ya pertenece al cliente " + idClienteDestino);
+        }
+        cita.setCliente(destino);
+        Cita movida = citaRepo.update(cita);
+        LOGGER.info(() -> "Cita " + idCita + " movida del cliente " + idOrigen + " al " + idClienteDestino);
+        return movida;
     }
 
     private void validarClienteNuevo(Cliente cliente) {

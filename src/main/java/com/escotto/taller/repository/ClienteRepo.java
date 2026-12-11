@@ -34,4 +34,12 @@ public interface ClienteRepo {
      * @return el cliente con sus citas, si existe
      */
     Optional<Cliente> findByIdConCitas(Integer id);
+
+    /**
+     * Busca un cliente por id (sin cargar sus citas).
+     *
+     * @param id id del cliente
+     * @return el cliente si existe
+     */
+    Optional<Cliente> findById(Integer id);
 }
