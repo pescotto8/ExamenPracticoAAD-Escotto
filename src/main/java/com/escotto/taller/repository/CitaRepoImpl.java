@@ -10,16 +10,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Implementación de {@link CitaRepo} con Hibernate. Recibe la SessionFactory por constructor.
- */
 public class CitaRepoImpl implements CitaRepo {
-
     private final SessionFactory sessionFactory;
 
-    /**
-     * @param sessionFactory factoría de sesiones de Hibernate
-     */
     public CitaRepoImpl(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }

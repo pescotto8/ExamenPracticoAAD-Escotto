@@ -18,11 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests de HibernateService con los repositorios reales sobre H2 en memoria.
- */
 class HibernateServiceTest {
-
     private SessionFactory sessionFactory;
     private HibernateService service;
 
@@ -34,7 +30,7 @@ class HibernateServiceTest {
 
     @AfterEach
     void tearDown() {
-        sessionFactory.close(); // create-drop: borra el esquema
+        sessionFactory.close();
     }
 
     private Cliente clienteNuevo(String nombre, String contacto) {
@@ -49,8 +45,6 @@ class HibernateServiceTest {
         return sessionFactory.fromSession(s ->
                 s.createSelectionQuery("select count(c) from Cita c", Long.class).getSingleResult());
     }
-
-    // ---------- H6 guardarClienteConCitas ----------
 
     @Test
     void guardarClienteConCitas_clienteValido_guardaClienteYCitasConIds() {
@@ -88,8 +82,6 @@ class HibernateServiceTest {
                 () -> service.guardarClienteConCitas(clienteNuevo(" ", "Luis Ruiz")));
     }
 
-    // ---------- H7 buscarFichaCompleta ----------
-
     @Test
     void buscarFichaCompleta_clienteExistente_devuelveClienteConTodasSusCitasOrdenadas() {
         Cliente cliente = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
@@ -97,7 +89,7 @@ class HibernateServiceTest {
         cliente.addCita(cita(LocalDate.of(2026, 1, 10), "Cambio de aceite", "90.00"));
         int id = service.guardarClienteConCitas(cliente).getId();
 
-        Cliente ficha = service.buscarFichaCompleta(id); // fuera de sesión: las citas ya están cargadas
+        Cliente ficha = service.buscarFichaCompleta(id);
 
         assertEquals("Taxis Ruiz", ficha.getNombre());
         assertEquals(2, ficha.getCitas().size());
@@ -108,8 +100,6 @@ class HibernateServiceTest {
     void buscarFichaCompleta_clienteInexistente_lanzaNotFound() {
         assertThrows(NotFoundException.class, () -> service.buscarFichaCompleta(999));
     }
-
-    // ---------- H8 moverCita ----------
 
     @Test
     void moverCita_datosValidos_laCitaPasaAlDestinoConservandoSusDatos() {
@@ -157,8 +147,6 @@ class HibernateServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.moverCita(idCita, guardado.getId()));
     }
 
-    // ---------- H9 citasCaras ----------
-
     private void guardarClientesConVariasCitas() {
         Cliente ruiz = clienteNuevo("Taxis Ruiz", "Luis Ruiz");
         ruiz.addCita(cita(LocalDate.of(2026, 1, 10), "Aceite", "90.00"));
@@ -176,7 +164,7 @@ class HibernateServiceTest {
 
         List<CitaCaraDTO> caras = service.citasCaras(new BigDecimal("200.00"));
 
-        assertEquals(2, caras.size()); // 200 no supera 200
+        assertEquals(2, caras.size());
         assertEquals("Embrague", caras.get(0).motivo());
         assertEquals("Taxis Ruiz", caras.get(0).nombreCliente());
         assertEquals("Luis Ruiz", caras.get(0).personaContacto());

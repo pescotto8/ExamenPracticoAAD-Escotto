@@ -22,10 +22,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Cliente del taller. Se usa como POJO de Jackson (lectura de clientes.json)
- * y como entidad JPA (tabla {@code clientes}).
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -34,7 +30,6 @@ import java.util.List;
 @Entity
 @Table(name = "cliente")
 public class Cliente implements Serializable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -42,7 +37,6 @@ public class Cliente implements Serializable {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    /** "Empresa" o "Particular". */
     @Column(name = "tipo", nullable = false)
     private String tipo;
 
@@ -64,21 +58,11 @@ public class Cliente implements Serializable {
     @EqualsAndHashCode.Exclude
     private List<Cita> citas = new ArrayList<>();
 
-    /**
-     * Añade una cita al cliente manteniendo sincronizados los dos lados de la relación.
-     *
-     * @param cita cita a añadir
-     */
     public void addCita(Cita cita) {
         cita.setCliente(this);
         citas.add(cita);
     }
 
-    /**
-     * Quita una cita del cliente y rompe la referencia inversa.
-     *
-     * @param cita cita a quitar
-     */
     public void removeCita(Cita cita) {
         citas.remove(cita);
         cita.setCliente(null);

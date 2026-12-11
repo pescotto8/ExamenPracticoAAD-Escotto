@@ -4,13 +4,11 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <!-- Usuario y contraseña se añaden en HibernateUtil desde las variables de entorno -->
         <property name="hibernate.connection.url">jdbc:mysql://localhost:3308/taller_clientes?createDatabaseIfNotExist=true</property>
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
         <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
         <property name="hibernate.show_sql">false</property>
         <property name="hibernate.format_sql">true</property>
-        <!-- El esquema lo crea schema.sql: Hibernate solo comprueba que coincide con las entidades -->
         <property name="hibernate.hbm2ddl.auto">validate</property>
 
         <mapping class="com.escotto.taller.model.Cliente"/>

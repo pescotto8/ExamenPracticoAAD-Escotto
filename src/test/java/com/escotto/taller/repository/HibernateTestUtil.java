@@ -5,11 +5,7 @@ import com.escotto.taller.model.Cliente;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
-/**
- * Crea una SessionFactory sobre H2 en memoria para los tests (esquema create-drop).
- */
 public final class HibernateTestUtil {
-
     private HibernateTestUtil() {
     }
 

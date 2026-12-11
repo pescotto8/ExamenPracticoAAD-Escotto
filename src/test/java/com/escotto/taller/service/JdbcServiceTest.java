@@ -21,11 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests de JdbcService contra H2 en memoria (modo MySQL), sin depender del servidor real.
- */
 class JdbcServiceTest {
-
     private JdbcDataSource dataSource;
     private JdbcService service;
 
@@ -72,8 +68,6 @@ class JdbcServiceTest {
         assertEquals(0, contar("cliente"));
     }
 
-    // ---------- H3 importarClientes ----------
-
     private List<Cliente> clientesJson() {
         Cliente lara = Cliente.builder().nombre("Transportes Lara").tipo("Empresa")
                 .personaContacto("Elena Lara").fechaAlta(LocalDate.of(2020, 9, 1)).build();
@@ -114,8 +108,6 @@ class JdbcServiceTest {
         assertEquals(1, service.importarClientes(List.of(otro)));
     }
 
-    // ---------- H4 registrarCita ----------
-
     private LocalDate ultimaCitaDe(String nombre) throws SQLException {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement("SELECT ultima_cita FROM cliente WHERE nombre = ?")) {
@@ -134,7 +126,7 @@ class JdbcServiceTest {
 
     @Test
     void registrarCita_clienteExistente_insertaCitaYActualizaUltimaCita() throws SQLException {
-        service.importarClientes(clientesJson()); // Transportes Lara tiene id 1 y ultima_cita null
+        service.importarClientes(clientesJson());
         LocalDate fecha = LocalDate.of(2026, 12, 20);
 
         int idCita = service.registrarCita(1, cita(fecha, "90.00"));
@@ -162,8 +154,6 @@ class JdbcServiceTest {
         assertEquals(2, contar("cita"));
     }
 
-    // ---------- H5 facturacionPorCliente ----------
-
     @Test
     void facturacionPorCliente_bdVacia_devuelveListaVacia() {
         assertTrue(service.facturacionPorCliente().isEmpty());
@@ -178,8 +168,8 @@ class JdbcServiceTest {
 
         assertEquals(2, facturacion.size());
         assertEquals(1, facturacion.get(0).clienteId());
-        assertEquals(0, BigDecimal.ZERO.compareTo(facturacion.get(0).total()));     // sin citas
+        assertEquals(0, BigDecimal.ZERO.compareTo(facturacion.get(0).total()));
         assertEquals(2, facturacion.get(1).clienteId());
-        assertEquals(0, new BigDecimal("700.00").compareTo(facturacion.get(1).total())); // 480 + 150 + 70
+        assertEquals(0, new BigDecimal("700.00").compareTo(facturacion.get(1).total()));
     }
 }

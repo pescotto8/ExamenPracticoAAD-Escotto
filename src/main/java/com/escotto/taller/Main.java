@@ -16,21 +16,15 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Punto de entrada: monta las dependencias y prueba cada historia de usuario en orden.
- */
 public class Main {
-
     private static final Path DIRECTORIO_DATOS = Path.of("data");
 
     public static void main(String[] args) {
         FicherosService ficherosService = new FicherosService(DIRECTORIO_DATOS);
 
-        // ---------- Servicio de ficheros ----------
         List<Cliente> clientes = probarH1(ficherosService);
         probarH2(ficherosService, clientes);
 
-        // ---------- Servicio JDBC ----------
         try {
             JdbcService jdbcService = new JdbcService(DatabaseConfig.getDataSource());
             titulo("Preparando la base de datos vacía");
@@ -42,7 +36,6 @@ public class Main {
             DatabaseConfig.close();
         }
 
-        // ---------- Servicio Hibernate ----------
         try {
             SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
             HibernateService hibernateService = new HibernateService(
@@ -129,9 +122,6 @@ public class Main {
                 c.getId(), c.getFecha(), c.getMotivo(), c.getImporte()));
     }
 
-    /**
-     * Mueve la primera cita del cliente creado en H6 a "Transportes Lara" (id 1 tras importar en H3).
-     */
     private static void probarH8(HibernateService hibernateService, int idClienteOrigen) {
         titulo("H8 moverCita");
         int idCita = hibernateService.buscarFichaCompleta(idClienteOrigen).getCitas().get(0).getId();

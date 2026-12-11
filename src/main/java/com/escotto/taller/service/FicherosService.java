@@ -17,34 +17,19 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.logging.Logger;
 
-/**
- * Servicio de ficheros (H1, H2). Su "conexión" es el directorio de datos que recibe por constructor.
- */
 public class FicherosService {
-
     private static final Logger LOGGER = Logger.getLogger(FicherosService.class.getName());
     private static final String FICHERO_CLIENTES = "clientes.json";
 
     private final Path directorioDatos;
     private final ObjectMapper mapper;
 
-    /**
-     * @param directorioDatos carpeta donde está {@code clientes.json} y donde se generan las agendas
-     */
     public FicherosService(Path directorioDatos) {
         this.directorioDatos = directorioDatos;
         this.mapper = new ObjectMapper();
-        // Las fechas del JSON vienen como yyyy-MM-dd: hace falta el módulo de java.time
         this.mapper.registerModule(new JavaTimeModule());
     }
 
-    /**
-     * H1 leerClientes: carga {@code clientes.json} en memoria.
-     * Cada cita queda enlazada con su cliente (referencia inversa, que no viene en el JSON).
-     *
-     * @return lista de clientes con sus citas
-     * @throws FicheroException si el fichero no existe o no se puede leer
-     */
     public List<Cliente> leerClientes() {
         Path fichero = directorioDatos.resolve(FICHERO_CLIENTES);
         try {
@@ -57,16 +42,6 @@ public class FicherosService {
         }
     }
 
-    /**
-     * H2 generarAgenda: guarda en {@code agenda_<fecha>.txt} las citas del día indicado,
-     * ordenadas por nombre de cliente, con el nombre del cliente y el motivo de cada una.
-     * Si ese día no hay citas, el fichero se genera igualmente y lo indica.
-     *
-     * @param clientes clientes (con sus citas) cargados en memoria
-     * @param fecha    día de la agenda
-     * @return ruta del fichero generado
-     * @throws FicheroException si no se puede escribir el fichero
-     */
     public Path generarAgenda(List<Cliente> clientes, LocalDate fecha) {
         List<Cita> citasDelDia = clientes.stream()
                 .flatMap(cliente -> cliente.getCitas().stream())

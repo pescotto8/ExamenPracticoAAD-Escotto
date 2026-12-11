@@ -22,12 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
-/**
- * Servicio JDBC (H3, H4, H5). Gestiona su propia conexión mediante el {@link DataSource}
- * recibido por constructor (HikariCP en la aplicación, H2 en los tests).
- */
 public class JdbcService {
-
     private static final Logger LOGGER = Logger.getLogger(JdbcService.class.getName());
     private static final String SCRIPT_ESQUEMA = "/schema.sql";
 
@@ -49,18 +44,10 @@ public class JdbcService {
 
     private final DataSource dataSource;
 
-    /**
-     * @param dataSource origen de conexiones a la base de datos
-     */
     public JdbcService(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
-    /**
-     * Borra y vuelve a crear las tablas ejecutando {@code schema.sql}, para partir de la BD vacía.
-     *
-     * @throws DataAccessException si falla alguna sentencia DDL
-     */
     public void crearEsquema() {
         String script = leerScript();
         try (Connection conn = dataSource.getConnection();
@@ -88,15 +75,6 @@ public class JdbcService {
         }
     }
 
-    /**
-     * H3 importarClientes: inserta en la BD los clientes (con sus citas) que todavía no existen.
-     * Un cliente existe si coinciden nombre y persona de contacto, por lo que una segunda
-     * importación del mismo JSON inserta 0 clientes. Toda la importación es una transacción.
-     *
-     * @param clientes clientes leídos del JSON (H1)
-     * @return número de clientes insertados
-     * @throws DataAccessException si falla la base de datos (se hace rollback)
-     */
     public int importarClientes(List<Cliente> clientes) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
@@ -123,16 +101,6 @@ public class JdbcService {
         }
     }
 
-    /**
-     * H4 registrarCita: inserta una cita para un cliente existente y actualiza su
-     * {@code ultima_cita}. Ambas operaciones van en la misma transacción: o se hacen las dos o ninguna.
-     *
-     * @param idCliente id del cliente en la BD
-     * @param cita      cita a registrar (fecha, motivo e importe)
-     * @return id generado para la cita
-     * @throws NotFoundException   si el cliente no existe (se hace rollback)
-     * @throws DataAccessException si falla la base de datos (se hace rollback)
-     */
     public int registrarCita(int idCliente, Cita cita) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
@@ -154,13 +122,6 @@ public class JdbcService {
         }
     }
 
-    /**
-     * H5 facturacionPorCliente: importe total facturado a cada cliente, identificado por su id.
-     * Los clientes sin citas aparecen con total 0.
-     *
-     * @return una fila por cliente, ordenadas por id
-     * @throws DataAccessException si falla la consulta
-     */
     public List<FacturacionCliente> facturacionPorCliente() {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FACTURACION);

@@ -8,16 +8,9 @@ import org.hibernate.SessionFactory;
 
 import java.util.Optional;
 
-/**
- * Implementación de {@link ClienteRepo} con Hibernate. Recibe la SessionFactory por constructor.
- */
 public class ClienteRepoImpl implements ClienteRepo {
-
     private final SessionFactory sessionFactory;
 
-    /**
-     * @param sessionFactory factoría de sesiones de Hibernate
-     */
     public ClienteRepoImpl(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }

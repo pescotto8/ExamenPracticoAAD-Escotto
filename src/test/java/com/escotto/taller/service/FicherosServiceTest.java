@@ -18,7 +18,6 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FicherosServiceTest {
-
     private static final String JSON = """
             [
               {"id": 1, "nombre": "Transportes Lara", "tipo": "Empresa", "fechaAlta": "2020-09-01",
@@ -94,8 +93,6 @@ class FicherosServiceTest {
     void leerClientes_ficheroInexistente_lanzaFicheroException() {
         assertThrows(FicheroException.class, () -> service.leerClientes());
     }
-
-    // ---------- H2 generarAgenda ----------
 
     private Cliente clienteConCita(String nombre, LocalDate fecha, String motivo) {
         Cliente cliente = Cliente.builder().nombre(nombre).personaContacto(nombre).build();

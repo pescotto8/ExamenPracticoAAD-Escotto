@@ -21,9 +21,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * Cita concertada con un cliente (tabla {@code cita}). Lado N de la relación Cliente 1:N Cita.
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -32,7 +29,6 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "cita")
 public class Cita implements Serializable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -46,7 +42,6 @@ public class Cita implements Serializable {
     @Column(name = "importe", nullable = false, precision = 8, scale = 2)
     private BigDecimal importe;
 
-    /** Referencia al cliente: excluida del JSON y del toString para evitar la recursión infinita. */
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)
