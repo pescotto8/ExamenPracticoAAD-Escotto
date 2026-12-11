@@ -125,7 +125,7 @@ HikariCP, Hibernate ORM 7, Lombok; tests: JUnit 5, H2 en memoria.
 - [x] Enunciado analizado y plan redactado
 - [x] Implementación H1–H9, cada una con su commit y sus tests (30 tests JUnit 5, H2 en memoria)
 - [x] README
-- [ ] Ejecución de `Main` contra MySQL real y etiqueta de entrega `v1.0.0`
+- [x] Ejecución de `Main` contra MySQL real (H1–H9 en orden con la BD vacía) y etiqueta de entrega `v1.0.0`
 
 Cambios respecto al plan inicial:
 - `clientes.json` trae además `tipo`, `fechaAlta` y `telefonoContacto`: se añadieron al modelo y a la tabla.
