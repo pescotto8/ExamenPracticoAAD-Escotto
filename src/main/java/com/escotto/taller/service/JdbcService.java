@@ -143,7 +143,7 @@ public class JdbcService {
                 }
                 int idCita = insertarCita(conn, cita, idCliente);
                 conn.commit();
-                LOGGER.info(() -> "Cita " + idCita + " registrada para el cliente " + idCliente);
+                LOGGER.info("Cita " + idCita + " registrada para el cliente " + idCliente);
                 return idCita;
             } catch (SQLException e) {
                 conn.rollback();

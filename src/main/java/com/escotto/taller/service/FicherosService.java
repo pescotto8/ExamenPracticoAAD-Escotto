@@ -50,7 +50,7 @@ public class FicherosService {
         try {
             List<Cliente> clientes = mapper.readValue(fichero.toFile(), new TypeReference<List<Cliente>>() {});
             clientes.forEach(cliente -> cliente.getCitas().forEach(cita -> cita.setCliente(cliente)));
-            LOGGER.info(() -> "Leídos " + clientes.size() + " clientes de " + fichero);
+            LOGGER.info("Leídos " + clientes.size() + " clientes de " + fichero);
             return clientes;
         } catch (IOException e) {
             throw new FicheroException("No se pudo leer el fichero " + fichero, e);
@@ -91,7 +91,7 @@ public class FicherosService {
         } catch (IOException e) {
             throw new FicheroException("No se pudo escribir la agenda " + fichero, e);
         }
-        LOGGER.info(() -> "Agenda del " + fecha + " generada con " + citasDelDia.size() + " citas");
+        LOGGER.info("Agenda del " + fecha + " generada con " + citasDelDia.size() + " citas");
         return fichero;
     }
 }
