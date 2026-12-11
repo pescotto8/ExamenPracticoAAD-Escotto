@@ -1,0 +1,87 @@
+# Taller mecánico — Examen práctico de Acceso a Datos (2º DAM)
+
+Aplicación Java de consola para que un taller mecánico gestione sus **clientes** y las
+**citas** que concierta con ellos. Los datos de partida están en `data/clientes.json`.
+Resuelve las historias de usuario H1–H9 con tres servicios independientes:
+
+| Servicio | Tecnología | Historias |
+|---|---|---|
+| `FicherosService` | Jackson (JSON) + NIO (texto) | H1 leerClientes, H2 generarAgenda |
+| `JdbcService` | JDBC + HikariCP, `PreparedStatement`, transacciones | H3 importarClientes, H4 registrarCita, H5 facturacionPorCliente |
+| `HibernateService` | Hibernate ORM 7 + JPA, patrón Repository, HQL | H6 guardarClienteConCitas, H7 buscarFichaCompleta, H8 moverCita, H9 citasCaras |
+
+Cada servicio gestiona su propia conexión: un `Path` al directorio de datos, un `DataSource`
+y una `SessionFactory`, que se inyectan por constructor.
+
+## Requisitos
+- JDK 27
+- Maven 3.9+ (o el Maven integrado de IntelliJ)
+- MySQL 8. Por defecto `localhost:3308`; la base de datos `taller` se crea sola con `createDatabaseIfNotExist`.
+
+## Configuración
+Las credenciales **no están en el repositorio**. Hay dos opciones:
+
+1. Variables de entorno `DB_URL`, `DB_USER` y `DB_PASSWORD`, o
+2. copiar `application.properties.example` como `application.properties` en la raíz del
+   proyecto (está en `.gitignore`) y rellenarlo:
+   ```properties
+   DB_URL=jdbc:mysql://localhost:3308/taller?createDatabaseIfNotExist=true
+   DB_USER=root
+   DB_PASSWORD=...
+   ```
+
+El esquema (`src/main/resources/schema.sql`) lo ejecuta `Main` al arrancar: borra y crea
+las tablas `clientes` y `citas`, para que la prueba parta de la base de datos vacía.
+
+## Compilar, ejecutar y probar
+```bash
+mvn clean package        # compila y pasa los tests
+mvn exec:java            # ejecuta Main (prueba H1..H9 en orden)
+mvn test                 # solo los tests
+```
+Desde IntelliJ también se puede ejecutar `com.escotto.taller.Main` directamente. El
+directorio de trabajo tiene que ser la raíz del proyecto.
+
+Los tests (JUnit 5) no necesitan MySQL: usan **H2 en memoria**. `JdbcServiceTest` usa un
+`DataSource` H2 en modo MySQL y `HibernateServiceTest` una `SessionFactory` H2 con `create-drop`.
+
+## Estructura
+```
+src/main/java/com/escotto/taller/
+├── Main.java                  arranque, DI manual y prueba de H1..H9
+├── model/                     Cliente, Cita (entidades JPA + POJOs Jackson)
+│   └── dto/                   FacturacionCliente, CitaCaraDTO (records)
+├── repository/                ClienteRepo, CitaRepo (interfaces) + *Impl (Hibernate)
+├── service/                   FicherosService, JdbcService, HibernateService
+├── config/                    AppProperties, DatabaseConfig (HikariCP), HibernateUtil
+└── exception/                 DataAccessException, FicheroException, NotFoundException
+src/main/resources/            schema.sql, hibernate.cfg.xml
+src/test/java/...              FicherosServiceTest, JdbcServiceTest, HibernateServiceTest
+data/clientes.json             datos de partida (las agendas generadas no se versionan)
+```
+
+## Decisiones de diseño
+- **Arquitectura en 3 capas + SOLID**: `Main` (presentación) → servicios (reglas) →
+  JDBC / repositorios (datos). Los servicios dependen de interfaces (`ClienteRepo`, `CitaRepo`,
+  `DataSource`) recibidas por constructor (DIP), lo que permite probarlos con H2.
+- **H2 generarAgenda**: Stream API (`flatMap` → `filter` por fecha → `sorted` por nombre de
+  cliente) y escritura con `BufferedWriter`. Si no hay citas, el fichero lo indica.
+- **H3 importarClientes**: un cliente existe si coinciden nombre y persona de contacto
+  (además hay una restricción `UNIQUE` en la BD). Se importan también sus citas, y todo va en
+  una transacción. La segunda importación inserta 0.
+- **H4 registrarCita**: el `UPDATE` de `ultima_cita` y el `INSERT` de la cita comparten conexión
+  con `setAutoCommit(false)`, y se hace `commit` o `rollback`. `ultima_cita` nunca retrocede (`GREATEST`).
+- **H5**: `LEFT JOIN` + `SUM` + `GROUP BY`, así los clientes sin citas aparecen con 0.
+- **H6**: `persist` en cascada (`CascadeType.ALL`) del cliente y sus citas en una transacción.
+- **H7**: `left join fetch` para devolver la ficha con las citas cargadas (sin `LazyInitializationException`).
+- **H8**: se busca la cita y el cliente destino, se cambia la relación y se hace `merge`.
+  Fecha, motivo e importe no se tocan.
+- **H9**: HQL con `select new CitaCaraDTO(...)`, `where importe > :minimo order by importe desc`.
+- Excepciones propias unchecked que envuelven `SQLException`, `HibernateException` e `IOException`.
+  Logging con `java.util.logging`.
+
+## Uso de IA
+Desarrollado con asistencia de Claude Code siguiendo el flujo Plan → Build. Los artefactos
+están versionados en la raíz: `CLAUDE.md` (instrucciones del agente), `planning.md` (plan,
+requisitos y estado) y `entities.md` (modelo de datos y SQL). El historial de commits sigue
+el formato del enunciado: un commit por historia (`H<n> <nombre>`) con su prueba.

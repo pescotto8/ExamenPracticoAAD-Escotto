@@ -15,15 +15,15 @@ Usuarios: recepcionista, mecánico y gerente (historias H1–H9).
 
 | RF | Historia | Servicio | Puntos | Estado |
 |---|---|---|---|---|
-| RF1 | H1 leerClientes: cargar `clientes.json` en memoria | FicherosService | 1,25 | [ ] |
-| RF2 | H2 generarAgenda: fichero de texto con las citas de un día, ordenadas por nombre de cliente (nombre + motivo); si no hay citas, el fichero lo indica | FicherosService | 1,75 | [ ] |
-| RF3 | H3 importarClientes: insertar en BD solo clientes inexistentes (mismo nombre + persona de contacto); 2ª ejecución inserta 0 | JdbcService | 1,25 | [ ] |
-| RF4 | H4 registrarCita: insertar cita de un cliente existente y actualizar su `ultima_cita` en una transacción | JdbcService | 1 | [ ] |
-| RF5 | H5 facturacionPorCliente: importe total facturado por cada cliente (por id) | JdbcService | 0,75 | [ ] |
-| RF6 | H6 guardarClienteConCitas: guardar cliente nuevo + sus citas en una sola operación | HibernateService | 1 | [ ] |
-| RF7 | H7 buscarFichaCompleta: ficha de un cliente con todas sus citas | HibernateService | 0,75 | [ ] |
-| RF8 | H8 moverCita: pasar una cita (id) a otro cliente (id) conservando fecha, motivo e importe | HibernateService | 1,25 | [ ] |
-| RF9 | H9 citasCaras: citas con importe > mínimo, con fecha, motivo, importe, nombre y contacto del cliente, de mayor a menor importe | HibernateService | 1 | [ ] |
+| RF1 | H1 leerClientes: cargar `clientes.json` en memoria | FicherosService | 1,25 | [x] |
+| RF2 | H2 generarAgenda: fichero de texto con las citas de un día, ordenadas por nombre de cliente (nombre + motivo); si no hay citas, el fichero lo indica | FicherosService | 1,75 | [x] |
+| RF3 | H3 importarClientes: insertar en BD solo clientes inexistentes (mismo nombre + persona de contacto); 2ª ejecución inserta 0 | JdbcService | 1,25 | [x] |
+| RF4 | H4 registrarCita: insertar cita de un cliente existente y actualizar su `ultima_cita` en una transacción | JdbcService | 1 | [x] |
+| RF5 | H5 facturacionPorCliente: importe total facturado por cada cliente (por id) | JdbcService | 0,75 | [x] |
+| RF6 | H6 guardarClienteConCitas: guardar cliente nuevo + sus citas en una sola operación | HibernateService | 1 | [x] |
+| RF7 | H7 buscarFichaCompleta: ficha de un cliente con todas sus citas | HibernateService | 0,75 | [x] |
+| RF8 | H8 moverCita: pasar una cita (id) a otro cliente (id) conservando fecha, motivo e importe | HibernateService | 1,25 | [x] |
+| RF9 | H9 citasCaras: citas con importe > mínimo, con fecha, motivo, importe, nombre y contacto del cliente, de mayor a menor importe | HibernateService | 1 | [x] |
 
 Requisitos no funcionales del enunciado:
 - RNF1: tres servicios independientes, **cada uno gestiona su propia conexión**
@@ -113,7 +113,7 @@ Decisiones:
 | 1 | H2 + test | `H2 generarAgenda` |
 | 2 | DatabaseConfig, schema.sql | `Configuración de la conexión JDBC` |
 | 2 | H3 / H4 / H5 + tests | `H3 importarClientes`, `H4 registrarCita`, `H5 facturacionPorCliente` |
-| 3 | HibernateUtil, hibernate.cfg.xml, ClienteRepo | `Configuración de Hibernate y ClienteRepo` |
+| 3 | HibernateUtil, hibernate.cfg.xml | `Configuración de Hibernate` |
 | 3 | H6 / H7 / H8 / H9 + tests | `H6 guardarClienteConCitas` … `H9 citasCaras` |
 | 4 | Main completo, README, estado del plan | `Main con todas las historias`, `README` |
 
@@ -123,5 +123,14 @@ HikariCP, Hibernate ORM 7, Lombok; tests: JUnit 5, H2 en memoria.
 
 ## Estado
 - [x] Enunciado analizado y plan redactado
-- [ ] Implementación H1–H9
-- [ ] README y entrega
+- [x] Implementación H1–H9, cada una con su commit y sus tests (30 tests JUnit 5, H2 en memoria)
+- [x] README
+- [ ] Ejecución de `Main` contra MySQL real y etiqueta de entrega `v1.0.0`
+
+Cambios respecto al plan inicial:
+- `clientes.json` trae además `tipo`, `fechaAlta` y `telefonoContacto`: se añadieron al modelo y a la tabla.
+- La configuración (`DB_URL`, `DB_USER`, `DB_PASSWORD`) se lee de variables de entorno o, si no
+  existen, de `application.properties` (ignorado en git) mediante `AppProperties`.
+- H4: `ultima_cita` toma la fecha más reciente (`GREATEST`), para no retroceder si se registra una cita antigua.
+- H6: `ultima_cita` del cliente nuevo se calcula a partir de su cita más reciente.
+- Anexo C no disponible: formato de agenda propio (cabecera con la fecha + `cliente - motivo` por línea).
