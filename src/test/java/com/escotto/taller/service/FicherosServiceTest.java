@@ -3,9 +3,9 @@ package com.escotto.taller.service;
 import com.escotto.taller.exception.FicheroException;
 import com.escotto.taller.model.Cita;
 import com.escotto.taller.model.Cliente;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,14 +34,23 @@ class FicherosServiceTest {
             ]
             """;
 
-    @TempDir
-    Path directorio;
-
+    private final Path directorio = Path.of("target", "test-ficheros");
     private FicherosService service;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
+        Files.createDirectories(directorio);
         service = new FicherosService(directorio);
+    }
+
+    @AfterEach
+    void tearDown() throws IOException {
+        try (Stream<Path> ficheros = Files.list(directorio)) {
+            for (Path fichero : ficheros.toList()) {
+                Files.delete(fichero);
+            }
+        }
+        Files.delete(directorio);
     }
 
     private void escribirJson() throws IOException {
